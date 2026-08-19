@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Büro für Handwerksbetriebe · Angebots-Assistent · Prototyp</title>
+<meta name="description" content="Klickbarer Prototyp des Angebots-Assistenten für Handwerksbetriebe. Von der Anfrage zum fertigen Angebot, mit Herkunft an jeder Menge und ohne geschätzte Zahlen.">
+<!-- Nicht in Suchmaschinen. Der Prototyp wird gezielt weitergegeben,
+     er soll nicht ueber eine Suche gefunden werden. -->
+<meta name="robots" content="noindex, nofollow">
+<!-- Vorschaukarte, damit der Link in WhatsApp und LinkedIn etwas zeigt
+     statt einer nackten Adresse. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KI-Büro für Handwerksbetriebe">
+<meta property="og:title" content="Angebots-Assistent für Handwerksbetriebe">
+<meta property="og:description" content="Von der Anfrage zum fertigen Angebot. Klickbarer Prototyp, alle Daten sind Beispiele.">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="%231c1c1c"/><text x="16" y="23" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="%23e6a819" text-anchor="middle">B</text></svg>'>
+<style>
+  /* ================================================================
+     KI-Buero fuer Handwerksbetriebe, Angebots-Assistent, Prototyp
+     Farbwelt nach dem Bob-Standard, Anthrazit als Grund,
+     Gold als Signalfarbe des Angebots-Assistenten, Weiss fuer Text.
+     Eine einzige Datei, keine fremden Bibliotheken, laeuft offline.
+     ================================================================ */
+  :root {
+    --anthrazit: #1c1c1c;
+    --anthrazit-tief: #121212;
+    --gold: #e6a819;
+    --gold-tief: #9a6f0d;
+    --papier: #f7f6f3;
+    --weiss: #ffffff;
+    --text: #22252a;
+    --text-leise: #5f646d;
+    --linie: #e4e1da;
+    --gruen: #2e7d4f;
+    --gruen-hell: #edf6f0;
+    --rot: #a63a2c;
+    --rot-hell: #fdf0ee;
+    --gold-hell: #fdf7e9;
+    --schatten: 0 1px 2px rgba(28,28,28,.06), 0 8px 24px rgba(28,28,28,.05);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--papier); color: var(--text);
+    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: var(--gold-tief); }
+  ul, ol { list-style: none; }
+
+  /* ---------------------------------------------------------- Geruest
+     Die Seitenleiste ist NICHT fest breit. Auf dem Handy wandert sie
+     nach oben und wird zu einer waagerechten Leiste, damit nichts
+     abgeschnitten und nichts unerreichbar wird. */
+  .app { display: flex; min-height: 100%; }
+  .nav {
+    width: 258px; flex: 0 0 258px; background: var(--anthrazit);
+    display: flex; flex-direction: column; gap: 26px; padding: 22px 16px;
+  }
+  .marke { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+  .monogramm {
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 9px;
+    background: linear-gradient(150deg, #262626, #151515);
+    border: 1px solid rgba(230,168,25,.4);
+    display: grid; place-items: center;
+    font-size: 19px; font-weight: 800; color: var(--gold);
+  }
+  .marke-text { display: flex; flex-direction: column; min-width: 0; }
+  .marke-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: .01em; }
+  .marke-sub { font-size: 10px; font-weight: 700; letter-spacing: .13em;
+               text-transform: uppercase; color: var(--gold); }
+  .nav-liste { display: flex; flex-direction: column; gap: 3px; }
+  .nav-punkt {
+    display: flex; align-items: center; gap: 11px; width: 100%;
+    padding: 10px 12px; border-radius: 9px; min-height: 44px;
+    color: rgba(255,255,255,.7); font-size: 14.5px; text-align: left;
+  }
+  .nav-punkt:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .nav-punkt[aria-current="page"] { background: rgba(230,168,25,.16); color: #fff; font-weight: 600; }
+  .nav-punkt[aria-current="page"] .nav-icon { color: var(--gold); }
+  .nav-icon { width: 19px; flex: 0 0 19px; text-align: center; color: rgba(255,255,255,.5); }
+  .nav-zahl {
+    margin-left: auto; font-size: 12px; font-weight: 700; padding: 1px 8px;
+    border-radius: 999px; background: rgba(230,168,25,.2); color: var(--gold);
+  }
+  .nav-fuss { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+  .nav-hinweis {
+    background: rgba(255,255,255,.05); border-radius: 10px; padding: 12px 13px;
+    font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.64);
+  }
+  .nav-hinweis b { color: rgba(255,255,255,.92); }
+  .nutzer { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  .nutzer-kreis {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 999px;
+    background: var(--gold); color: #1a1a1a;
+    display: grid; place-items: center; font-size: 12.5px; font-weight: 800;
+  }
+  .nutzer-name { font-size: 13.5px; font-weight: 600; color: #fff; }
+  .nutzer-rolle { font-size: 11.5px; color: rgba(255,255,255,.52); }
+
+  .inhalt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .kopf {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 18px 26px; background: var(--weiss); border-bottom: 1px solid var(--linie);
+  }
+  .kopf-text { min-width: 0; flex: 1; }
+  .kopf-kicker { font-size: 11px; font-weight: 700; letter-spacing: .13em;
+                 text-transform: uppercase; color: var(--gold-tief); }
+  .kopf-titel { font-size: 21px; }
+  .bahn { flex: 1; min-width: 0; overflow-y: auto; padding: 22px 26px 60px; }
+
+  /* Der Gewerke-Umschalter. Ein Link passt damit fuer Elektro,
+     Sanitaer und Heizung sowie Maler, ohne drei Fassungen zu pflegen. */
+  .schalter { display: flex; gap: 4px; padding: 4px; background: #f0efeb;
+              border-radius: 999px; flex-wrap: wrap; }
+  .schalter-knopf { padding: 8px 14px; border-radius: 999px; font-size: 13px;
+                    font-weight: 700; color: var(--text-leise); min-height: 40px; }
+  .schalter-knopf:hover { color: var(--text); }
+  .schalter-knopf[aria-pressed="true"] { background: var(--anthrazit); color: #fff; }
+
+  /* Der Kippschalter auf „Assistent anlernen". Er heisst bewusst NICHT
+     `.schalter`, denn diesen Namen traegt drei Zeilen darueber schon der
+     Gewerke-Umschalter. Zwei Bedeutungen unter einem Klassennamen haetten
+     beide zerlegt, den Umschalter zu einem Kippschalter und umgekehrt. */
+  .kippe-zeile { display: flex; gap: 12px; align-items: flex-start;
+                 padding: 11px 0; border-bottom: 1px solid var(--linie); }
+  .kippe-zeile:last-child { border-bottom: 0; }
+  .kippe { position: relative; width: 46px; height: 27px; flex: 0 0 46px;
+           border-radius: 999px; background: #d5d2ca; transition: background .15s; }
+  .kippe[aria-checked="true"] { background: var(--gold); }
+  .kippe:focus-visible { outline: 2px solid var(--gold-tief); outline-offset: 2px; }
+  .kippe-knopf { position: absolute; top: 3px; left: 3px; width: 21px; height: 21px;
+                 border-radius: 999px; background: #fff; transition: transform .15s;
+                 box-shadow: 0 1px 3px rgba(0,0,0,.28); }
+  .kippe[aria-checked="true"] .kippe-knopf { transform: translateX(19px); }
+  .kippe-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .kippe-text b { font-size: 14px; }
+  .kippe-text span { font-size: 12.5px; color: var(--text-leise); line-height: 1.5; }
+  /* Ein Zahlenfeld in einer Tabellenzelle. Ohne Deckel zieht es die Spalte
+     auf und die Preisliste passt auf dem Handy nicht mehr. */
+  .zahl-feld { max-width: 112px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ------------------------------------------------------------ Bausteine */
+  .karte { background: var(--weiss); border: 1px solid var(--linie);
+           border-radius: var(--radius); box-shadow: var(--schatten); }
+  .karte-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+                padding: 15px 18px; border-bottom: 1px solid var(--linie); }
+  .karte-titel { font-size: 15.5px; }
+  .karte-leib { padding: 16px 18px; }
+  .gitter { display: grid; gap: 14px; }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-haupt { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+  .stapel { display: flex; flex-direction: column; gap: 14px; }
+
+  .kennzahl { background: var(--weiss); border: 1px solid var(--linie);
+              border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--schatten); }
+  .kennzahl-label { font-size: 11px; font-weight: 700; letter-spacing: .1em;
+                    text-transform: uppercase; color: var(--text-leise); }
+  .kennzahl-wert { font-size: 29px; font-weight: 800; line-height: 1.15; margin-top: 4px;
+                   font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .kennzahl-note { font-size: 12.5px; color: var(--text-leise); margin-top: 2px; }
+  .kennzahl-note.gut { color: var(--gruen); font-weight: 600; }
+  .kennzahl-note.warn { color: var(--rot); font-weight: 600; }
+
+  .pille { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+           border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .p-gold { background: rgba(230,168,25,.18); color: var(--gold-tief); }
+  .p-gruen { background: var(--gruen-hell); color: var(--gruen); }
+  .p-rot { background: var(--rot-hell); color: var(--rot); }
+  .p-grau { background: #f0f0ee; color: var(--text-leise); }
+
+  .knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+           padding: 11px 18px; border-radius: 9px; font-size: 14.5px; font-weight: 700;
+           min-height: 44px; border: 1px solid transparent; }
+  .k-gold { background: var(--gold); color: #1a1a1a; }
+  .k-gold:hover { background: var(--gold-tief); color: #fff; }
+  .k-dunkel { background: var(--anthrazit); color: #fff; }
+  .k-dunkel:hover { background: #313131; }
+  /* Ein Knopf, der durch eine Regel angehalten ist, muss auch so aussehen.
+     Ohne diese Regel bleibt er voll eingefaerbt, und der Nutzer klickt
+     dreimal, bevor er den Grund darueber liest. */
+  .knopf[disabled] { opacity: .45; cursor: not-allowed; }
+  .k-rand { border-color: var(--linie); background: var(--weiss); }
+  .k-rand:hover { border-color: var(--gold); }
+  .k-still { color: var(--text-leise); }
+  .k-still:hover { color: var(--text); }
+
+  .feld { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .feld-label { font-size: 11px; font-weight: 700; letter-spacing: .09em;
+                text-transform: uppercase; color: var(--text-leise); }
+  .feld input, .feld textarea {
+    font: inherit; width: 100%; padding: 9px 11px; border: 1px solid var(--linie);
+    border-radius: 8px; background: var(--weiss); color: var(--text); min-height: 42px;
+  }
+  .feld textarea { min-height: 84px; resize: vertical; }
+  /* Ein aus Platzgruenden mehrzeiliges Wertfeld bleibt so hoch wie ein
+     einzeiliges, sonst springt das Layout je nach Textlaenge. */
+  .feld textarea.eng { min-height: 42px; resize: vertical; }
+  .feld input:focus, .feld textarea:focus {
+    outline: 2px solid rgba(230,168,25,.55); outline-offset: 1px; border-color: var(--gold); }
+
+  .beleg { font-size: 12.5px; color: var(--text-leise); display: flex; gap: 6px;
+           align-items: baseline; flex-wrap: wrap; }
+  .beleg-zitat { font-style: italic; overflow-wrap: anywhere; }
+
+  .kasten { border-radius: 10px; padding: 13px 15px; border-left: 4px solid; }
+  .kasten-titel { font-size: 11px; font-weight: 800; letter-spacing: .11em;
+                  text-transform: uppercase; margin-bottom: 5px; }
+  .kasten-text { font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; }
+  .kasten.gold { background: var(--gold-hell); border-color: var(--gold); }
+  .kasten.gold .kasten-titel { color: var(--gold-tief); }
+  .kasten.rot { background: var(--rot-hell); border-color: var(--rot); }
+  .kasten.rot .kasten-titel { color: var(--rot); }
+  .kasten.gruen { background: var(--gruen-hell); border-color: var(--gruen); }
+  .kasten.gruen .kasten-titel { color: var(--gruen); }
+  .kasten.grau { background: #f4f4f1; border-color: #b8b8b1; }
+  .kasten.grau .kasten-titel { color: var(--text-leise); }
+
+  /* Tabellen duerfen waagerecht scrollen. Ein abgeschnittener Rahmen ist
+     ein stiller Verlust, ein scrollbarer ist Absicht. */
+  .tabelle-rahmen { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 540px; }
+  th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .09em;
+       text-transform: uppercase; color: var(--text-leise);
+       padding: 9px 14px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--linie); font-size: 14px;
+       vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.klickbar:hover { background: var(--gold-hell); cursor: pointer; }
+  .zahl { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .offen-zelle { color: var(--rot); font-weight: 700; }
+
+  .liste-zeile { display: flex; align-items: center; gap: 14px; padding: 13px 18px;
+                 border-bottom: 1px solid var(--linie); width: 100%; text-align: left;
+                 min-height: 44px; }
+  .liste-zeile:last-child { border-bottom: 0; }
+  .liste-zeile:hover { background: var(--gold-hell); }
+  .kanal { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px;
+           display: grid; place-items: center; font-size: 15px; background: #f1f0ec; }
+  /* Beide Zeilen muessen BLOCK sein, sonst laufen sie inline zusammen
+     und brechen auf schmalen Bildschirmen nicht um. Dazu
+     `overflow-wrap`, weil deutsche Komposita wie „Wohnungsgenossenschaft"
+     sonst als ein unteilbares Wort den Rahmen sprengen. */
+  .liste-haupt { min-width: 0; flex: 1; }
+  .liste-titel { display: block; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .liste-sub { display: block; font-size: 12.5px; color: var(--text-leise); overflow-wrap: anywhere; }
+  .liste-rechts { text-align: right; display: flex; flex-direction: column;
+                  gap: 3px; align-items: flex-end; flex-shrink: 0; }
+
+  .schritte { display: flex; gap: 8px; flex-wrap: wrap; }
+  .schritt { display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+             border-radius: 999px; background: #f0efeb; font-size: 12.5px;
+             font-weight: 600; color: var(--text-leise); min-height: 40px; }
+  .schritt.aktiv { background: var(--anthrazit); color: #fff; }
+  .schritt.fertig { background: var(--gruen-hell); color: var(--gruen); }
+
+  .positionen td:last-child, .positionen th:last-child { text-align: right; }
+  .summe-zeile td { border-top: 2px solid var(--linie); font-weight: 700; }
+
+  .fuss { padding: 18px 26px 26px; color: var(--text-leise); font-size: 12px;
+          border-top: 1px solid var(--linie); background: var(--weiss); }
+
+  /* ------------------------------------------------------------- Schmal */
+  @media (max-width: 900px) {
+    .app { flex-direction: column; }
+    .nav { width: 100%; flex: none; flex-direction: row; align-items: center;
+           gap: 12px; padding: 12px 14px; overflow-x: auto; }
+    .marke { flex: 0 0 auto; padding: 0; }
+    .marke-text { display: none; }
+    .nav-liste { flex-direction: row; gap: 4px; }
+    .nav-punkt { padding: 9px 12px; white-space: nowrap; }
+    .nav-icon { display: none; }
+    .nav-fuss { display: none; }
+    .kopf, .bahn, .fuss { padding-left: 16px; padding-right: 16px; }
+    .kopf-text { flex: 1 1 100%; }
+    .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g2, .g-haupt { grid-template-columns: minmax(0, 1fr); }
+    .kennzahl-wert { font-size: 24px; }
+  }
+  @media (max-width: 480px) {
+    .g4 { grid-template-columns: minmax(0, 1fr); }
+    .kopf-titel { font-size: 18px; }
+    .schalter-knopf { padding: 8px 11px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<div id="wurzel"></div>
+
+<script>
+/* ==================================================================
+   Angebots-Assistent fuer Handwerksbetriebe, klickbarer Prototyp
+   ------------------------------------------------------------------
+   WAS DAS IST
+     Ein klickbarer Prototyp, kein Produkt. Alle Betriebe, Kunden,
+     Anfragen und Preise sind erfunden. Es geht ausschliesslich um
+     den Ablauf und um die Bedienung.
+
+   WAS DIESER PROTOTYP BEWUSST ANDERS MACHT
+     Die vier Pflichtdinge aus dem Bau-Standard, dazu eine fuenfte
+     Regel, die aus dem Handwerk kommt.
+     1. Jede Angabe traegt ihren BELEG, das Zitat aus der Anfrage.
+     2. Was der Assistent nicht sicher weiss, steht sichtbar da,
+        statt still geraten zu werden.
+     3. Die Anrede wird NIE aus dem Vornamen erraten.
+     4. Nichts geht raus ohne Freigabe durch den Chef.
+     5. KEINE MENGE WIRD GESCHAETZT. Was nicht gemessen, gezaehlt
+        oder vom Kunden genannt ist, bleibt offen und wird nicht
+        bepreist. Das gilt ausdruecklich AUCH fuer einen Erfahrungswert
+        des Betriebs, auch wenn er eine Zahl traegt. Eine geschaetzte
+        Menge ist die haeufigste Ursache fuer ein Angebot, an dem der
+        Betrieb hinterher draufzahlt.
+
+   BENENNUNG
+     In der Anwendung heisst er ueberall „Angebots-Assistent", also
+     mit dem Master-Namen. Der Figurenname Andy ist der
+     Sympathie-Layer aus dem Organigramm und gehoert nicht in eine
+     Produktoberflaeche.
+
+   UMBAU AUF EIN ANDERES GEWERK
+     Einen weiteren Eintrag in GEWERKE anlegen, mit eigenem Betrieb,
+     eigener Preisliste, eigenen Regeln und eigenen Anfragen. Der
+     Rest der Datei bleibt unangetastet.
+   ================================================================== */
+
+/* Gueten einer erkannten Angabe aus der Anfrage.
+     sicher     = woertlich in der Anfrage genannt
+     abgeleitet = geschlossen oder vom Kunden geschaetzt, nicht belegt
+     fehlt      = steht nirgends, muss erfragt werden
+
+   Gueten einer Menge. Nur die ersten drei werden bepreist.
+     gemessen   = aus einem Aufmass
+     gezaehlt   = aus Plan oder Unterlage ausgezaehlt
+     genannt    = vom Kunden ausdruecklich genannt
+     abgeleitet = Erfahrungswert des Betriebs, in der Preisliste hinterlegt
+     fehlt      = nicht ermittelbar, bleibt offen */
+
+const CHEF = { name: 'Heiko Brandt', rolle: 'Inhaber', kuerzel: 'HB' };
+
+const GEMEINSAME_REGELN = [
+  'Kein Angebot geht raus, bevor Heiko es freigegeben hat.',
+  'Der Assistent schätzt keine Mengen. Was nicht gemessen, gezählt oder genannt ist, bleibt offen und wird nicht bepreist.',
+  'Jede Menge steht mit ihrer Herkunft da, aus dem Aufmaß, aus dem Plan oder vom Kunden genannt.',
+  'Die Anrede wird nie geraten. Steht der Vorname nicht in der Anfrage, schreibt der Assistent ohne Anrede.',
+  'Preise kommen aus der hinterlegten Preisliste, nie aus dem Bauch.'
+];
+
+const GEWERKE = {
+  elektro: {
+    kurz: 'Elektro',
+    betrieb: 'Elektro Brandt',
+    zusatz: 'Elektrotechnik für Wohnen und Gewerbe',
+    antwortzeit: '3 Stunden',
+    antwortnote: 'vorher zwei Tage',
+    eigeneRegel: 'Arbeiten am Zählerschrank kommen nur mit Anmeldung beim Netzbetreiber ins Angebot.',
+    /* Ab dieser Summe faehrt der Chef vor dem Angebot selbst raus. Der Wert
+       gehoert zum Betrieb, nicht in eine gemeinsame Konstante, sonst passt er
+       nach dem naechsten Gewerk nirgends mehr. Er ist so gewaehlt, dass er im
+       Beispielbestand GENAU EINE offene Anfrage trifft, hier A-1042 mit 3.556
+       Euro. Eine Regel, die man einschalten kann, ohne dass irgendwo etwas
+       passiert, sieht aus wie ein Fehler und nicht wie eine Einstellung. */
+    terminAb: 2500,
+    preisliste: [
+      { name: 'Steckdosen und Schalter setzen', preis: 46, einheit: 'je Stück' },
+      { name: 'Leitung NYM 3x1,5 verlegen', preis: 8.4, einheit: 'je Meter' },
+      { name: 'Leitung NYM 5x6 verlegen', preis: 14.9, einheit: 'je Meter' },
+      { name: 'Verteiler erweitern, Automat', preis: 38, einheit: 'je Stück' },
+      { name: 'Wanddurchbruch herstellen', preis: 96, einheit: 'je Stück' },
+      { name: 'Zählerschrank tauschen', preis: 1290, einheit: 'je Stück' },
+      { name: 'Wallbox 11 kW montieren und anmelden', preis: 890, einheit: 'je Stück' },
+      { name: 'Rauchwarnmelder montieren', preis: 39, einheit: 'je Stück' },
+      { name: 'Anfahrt und Terminabstimmung', preis: 45, einheit: 'je Wohnung' },
+      { name: 'Monteurstunde', preis: 68, einheit: 'je Stunde' }
+    ],
+    anfragen: [
+      {
+        id: 'A-1042', kanal: 'WhatsApp', kanalIcon: '✆',
+        kunde: 'Sandra Kühn', auftraggeber: 'privat',
+        eingang: 'heute, 07:12', frist: 'heute', status: 'offen',
+        text: 'Guten Morgen Herr Brandt, wir bauen in der Ahornstraße neu und brauchen im Erdgeschoss die komplette Elektrik. Wohnzimmer, Küche, Flur und Gäste-WC. Den Grundriss vom Architekten habe ich Ihnen gestern geschickt. Was kostet uns das ungefähr? Viele Grüße, Sandra Kühn',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Elektroinstallation Erdgeschoss', güte: 'sicher', zitat: 'brauchen im Erdgeschoss die komplette Elektrik' },
+          { feld: 'Räume', wert: 'Wohnzimmer, Küche, Flur, Gäste-WC', güte: 'sicher', zitat: 'Wohnzimmer, Küche, Flur und Gäste-WC' },
+          { feld: 'Unterlagen', wert: 'Grundriss vom Architekten', güte: 'sicher', zitat: 'Den Grundriss vom Architekten habe ich Ihnen gestern geschickt' },
+          { feld: 'Anrede', wert: 'Frau Kühn', güte: 'sicher', zitat: 'Viele Grüße, Sandra Kühn' },
+          { feld: 'Wunschtermin', wert: '', güte: 'fehlt', zitat: '' },
+          { feld: 'Schalterserie', wert: '', güte: 'fehlt', zitat: 'Weder in der Nachricht noch im Grundriss festgelegt' }
+        ],
+        mengen: [
+          { name: 'Steckdosen und Schalter setzen', menge: 34, güte: 'gezählt', herkunft: 'aus dem Grundriss vom 17.08.2026 ausgezählt, Erdgeschoss' },
+          { name: 'Leitung NYM 3x1,5 verlegen', menge: 210, güte: 'gezählt', herkunft: 'Leitungswege im Grundriss abgegriffen, Erdgeschoss' },
+          { name: 'Verteiler erweitern, Automat', menge: 6, güte: 'gezählt', herkunft: 'aus dem Stromlaufplan, Blatt 2' },
+          { name: 'Wanddurchbruch herstellen', menge: null, güte: 'fehlt', herkunft: 'Steht weder im Grundriss noch in der Nachricht. Der Assistent zählt Durchbrüche nicht selbst und schätzt sie nicht.' }
+        ]
+      },
+      {
+        id: 'A-1041', kanal: 'Telefon', kanalIcon: '☎',
+        kunde: 'Markus Thelen', auftraggeber: 'Autohaus Thelen',
+        eingang: 'gestern, 16:20', frist: 'morgen', status: 'in Arbeit',
+        text: 'Telefonnotiz, aufgenommen von der Telefon-Assistentin. Herr Thelen möchte zwei Ladepunkte für die Mitarbeiterparkplätze hinter dem Autohaus. Ein Anschluss ist in der Werkstatt vorhanden, die Entfernung schätzt er auf etwa vierzig Meter. Rückruf gewünscht, am besten vormittags.',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'zwei Ladepunkte, 11 kW', güte: 'sicher', zitat: 'zwei Ladepunkte für die Mitarbeiterparkplätze' },
+          { feld: 'Anschlusspunkt', wert: 'Werkstatt', güte: 'sicher', zitat: 'Ein Anschluss ist in der Werkstatt vorhanden' },
+          { feld: 'Anrede', wert: 'Herr Thelen', güte: 'sicher', zitat: 'aus der Telefonnotiz, der Name wurde am Telefon genannt' },
+          { feld: 'Leitungslänge', wert: 'etwa 40 Meter', güte: 'abgeleitet', zitat: 'vom Kunden geschätzt, nicht gemessen' },
+          { feld: 'Anschlussleistung', wert: '', güte: 'fehlt', zitat: 'Ob der Hausanschluss zwei Ladepunkte trägt, steht nicht fest' },
+          { feld: 'Wunschtermin', wert: '', güte: 'fehlt', zitat: '' }
+        ],
+        mengen: [
+          { name: 'Wallbox 11 kW montieren und anmelden', menge: 2, güte: 'genannt', herkunft: 'vom Kunden am Telefon ausdrücklich genannt' },
+          { name: 'Verteiler erweitern, Automat', menge: 2, güte: 'abgeleitet', herkunft: 'je Ladepunkt ein Automat, so im Betrieb hinterlegt' },
+          { name: 'Leitung NYM 5x6 verlegen', menge: null, güte: 'fehlt', herkunft: 'Vierzig Meter sind vom Kunden geschätzt. Eine geschätzte Länge wird nicht bepreist, sie kommt nach dem Aufmaß rein.' }
+        ]
+      },
+      {
+        id: 'A-1040', kanal: 'E-Mail', kanalIcon: '✉',
+        kunde: 'S. Adam', auftraggeber: 'Hausverwaltung Ostpark',
+        eingang: 'gestern, 09:35', frist: 'heute', status: 'offen',
+        text: 'Sehr geehrte Damen und Herren, für unsere Liegenschaft am Ostpark benötigen wir in 18 Wohnungen den Austausch der Rauchwarnmelder. Pro Wohnung sind drei Melder verbaut. Bitte senden Sie uns ein Angebot mit Preis je Wohnung. Freundliche Grüße, S. Adam',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Rauchwarnmelder tauschen', güte: 'sicher', zitat: 'den Austausch der Rauchwarnmelder' },
+          { feld: 'Wohnungen', wert: '18', güte: 'sicher', zitat: 'in 18 Wohnungen' },
+          { feld: 'Melder je Wohnung', wert: '3', güte: 'sicher', zitat: 'Pro Wohnung sind drei Melder verbaut' },
+          { feld: 'Anrede', wert: '', güte: 'fehlt', zitat: 'nur „S. Adam" genannt, der Vorname steht nicht in der Mail' },
+          { feld: 'Zugang zu den Wohnungen', wert: '', güte: 'fehlt', zitat: 'Ob die Verwaltung die Termine mit den Mietern macht, steht nicht da' },
+          { feld: 'Wunschtermin', wert: '', güte: 'fehlt', zitat: '' }
+        ],
+        mengen: [
+          { name: 'Rauchwarnmelder montieren', menge: 54, güte: 'gezählt', herkunft: '18 Wohnungen mal 3 Melder, beide Zahlen stehen wörtlich in der Mail' },
+          { name: 'Anfahrt und Terminabstimmung', menge: null, güte: 'fehlt', herkunft: 'Ohne geklärten Zugang steht nicht fest, wie oft angefahren werden muss. Der Assistent setzt dafür keine Pauschale an.' }
+        ]
+      },
+      {
+        id: 'A-1039', kanal: 'Formular', kanalIcon: '▤',
+        kunde: 'Jens Overath', auftraggeber: 'privat',
+        eingang: 'vorgestern, 18:44', frist: 'erledigt', status: 'abgeschlossen', freigegebenAnfang: true,
+        text: 'Über das Kontaktformular. Der Zählerschrank ist von 1978 und soll getauscht werden, das Haus wird im Frühjahr saniert. Bitte um ein Angebot.',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Zählerschrank tauschen', güte: 'sicher', zitat: 'Der Zählerschrank ist von 1978 und soll getauscht werden' },
+          { feld: 'Baujahr der Anlage', wert: '1978', güte: 'sicher', zitat: 'von 1978' },
+          { feld: 'Wunschtermin', wert: 'Frühjahr', güte: 'sicher', zitat: 'das Haus wird im Frühjahr saniert' },
+          { feld: 'Anrede', wert: 'Herr Overath', güte: 'sicher', zitat: 'aus dem Formularfeld Name' },
+          { feld: 'Anmeldung Netzbetreiber', wert: 'erforderlich', güte: 'abgeleitet', zitat: 'aus der Regel des Betriebs, nicht aus der Anfrage' }
+        ],
+        mengen: [
+          { name: 'Zählerschrank tauschen', menge: 1, güte: 'genannt', herkunft: 'vom Kunden im Formular genannt' },
+          { name: 'Monteurstunde', menge: 3, güte: 'abgeleitet', zusatz: 'Anmeldung beim Netzbetreiber', herkunft: 'Erfahrungswert des Betriebs, so in der Preisliste hinterlegt' }
+        ]
+      }
+    ]
+  },
+
+  shk: {
+    kurz: 'Sanitär und Heizung',
+    betrieb: 'Brandt Haustechnik',
+    zusatz: 'Sanitär, Heizung und Klima',
+    antwortzeit: '4 Stunden',
+    antwortnote: 'vorher drei Tage',
+    eigeneRegel: 'Eine Wärmepumpe wird nie nach Wohnfläche angeboten, sondern erst nach dem Termin vor Ort.',
+    /* Trifft S-2086 mit 2.040 Euro. Eine Schwelle, die hier nur die offene
+       Anfrage trifft und die bereits freigegebene S-2084 mit 3.912 Euro
+       auslaesst, gibt es nicht, 3.912 liegt ueber 2.040. Deshalb weist der
+       Bildschirm die nachtraeglich betroffene Anfrage ausdruecklich aus,
+       statt sie zu verschweigen. */
+    terminAb: 1500,
+    preisliste: [
+      { name: 'Sanitärobjekt setzen', preis: 210, einheit: 'je Stück' },
+      { name: 'Altbad ausbauen und entsorgen', preis: 1180, einheit: 'je Bad' },
+      { name: 'Heizkörper tauschen', preis: 340, einheit: 'je Stück' },
+      { name: 'Fußbodenheizung verlegen', preis: 58, einheit: 'je Quadratmeter' },
+      { name: 'Brennwerttherme austauschen', preis: 3480, einheit: 'je Stück' },
+      { name: 'Wärmepumpe Luft Wasser, 8 kW', preis: 12900, einheit: 'je Stück' },
+      { name: 'Monteurstunde', preis: 72, einheit: 'je Stunde' }
+    ],
+    anfragen: [
+      {
+        id: 'S-2087', kanal: 'WhatsApp', kanalIcon: '✆',
+        kunde: 'M. Reinke', auftraggeber: 'privat',
+        eingang: 'heute, 06:48', frist: 'heute', status: 'offen',
+        text: 'Hallo, unser Bad ist von 1994 und soll komplett neu werden. Waschtisch, WC und Dusche, alles raus. Das Bad ist etwa 9 Quadratmeter groß. Können Sie mir sagen, was das kostet und wann Sie Zeit hätten? M. Reinke',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Bad komplett erneuern', güte: 'sicher', zitat: 'unser Bad ist von 1994 und soll komplett neu werden' },
+          { feld: 'Objekte', wert: 'Waschtisch, WC, Dusche', güte: 'sicher', zitat: 'Waschtisch, WC und Dusche' },
+          { feld: 'Fläche', wert: 'etwa 9 Quadratmeter', güte: 'sicher', zitat: 'Das Bad ist etwa 9 Quadratmeter groß' },
+          { feld: 'Anrede', wert: '', güte: 'fehlt', zitat: 'nur „M. Reinke" genannt, der Vorname steht nicht in der Nachricht' },
+          { feld: 'Fliesen', wert: '', güte: 'fehlt', zitat: 'Ob neu gefliest werden soll, steht nicht da' },
+          { feld: 'Wunschtermin', wert: '', güte: 'fehlt', zitat: '' }
+        ],
+        mengen: [
+          { name: 'Sanitärobjekt setzen', menge: 3, güte: 'gezählt', herkunft: 'aus der Aufzählung in der Nachricht, Waschtisch, WC und Dusche' },
+          { name: 'Altbad ausbauen und entsorgen', menge: null, güte: 'fehlt', herkunft: 'Ohne Ortstermin steht nicht fest, was hinter den Fliesen liegt. Der Assistent setzt dafür keine Pauschale an.' },
+          { name: 'Monteurstunde', menge: null, güte: 'fehlt', zusatz: 'Rohinstallation', herkunft: 'Der Aufwand hängt am Zustand der Leitungen, und den sieht man erst, wenn die Wand offen ist.' }
+        ]
+      },
+      {
+        id: 'S-2086', kanal: 'Telefon', kanalIcon: '☎',
+        kunde: 'Petra Wendorff', auftraggeber: 'Hausverwaltung Rheinblick',
+        eingang: 'gestern, 11:05', frist: 'morgen', status: 'in Arbeit',
+        text: 'Telefonnotiz, aufgenommen von der Telefon-Assistentin. In der Rheinstraße sollen sechs Heizkörper in den Treppenhäusern getauscht werden, die alten sind undicht. Frau Wendorff bittet um ein Angebot bis Freitag.',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'sechs Heizkörper tauschen', güte: 'sicher', zitat: 'sechs Heizkörper in den Treppenhäusern getauscht werden' },
+          { feld: 'Grund', wert: 'die alten sind undicht', güte: 'sicher', zitat: 'die alten sind undicht' },
+          { feld: 'Anrede', wert: 'Frau Wendorff', güte: 'sicher', zitat: 'Frau Wendorff bittet um ein Angebot' },
+          { feld: 'Frist', wert: 'Freitag', güte: 'sicher', zitat: 'um ein Angebot bis Freitag' },
+          { feld: 'Bauart und Maß', wert: '', güte: 'fehlt', zitat: 'Ohne Typ und Maß lässt sich das Material nicht bestellen' }
+        ],
+        mengen: [
+          { name: 'Heizkörper tauschen', menge: 6, güte: 'genannt', herkunft: 'am Telefon ausdrücklich genannt, sechs Stück' },
+          { name: 'Monteurstunde', menge: 4, güte: 'abgeleitet', zusatz: 'Strang entleeren und wieder befüllen', herkunft: 'Erfahrungswert des Betriebs bei sechs Heizkörpern in einem Strang' }
+        ]
+      },
+      {
+        id: 'S-2085', kanal: 'E-Mail', kanalIcon: '✉',
+        kunde: 'Ingo Falkenberg', auftraggeber: 'privat',
+        eingang: 'gestern, 20:12', frist: 'übermorgen', status: 'offen',
+        text: 'Guten Abend Herr Brandt, unsere Ölheizung ist 24 Jahre alt und wir denken über eine Wärmepumpe nach. Das Haus hat 160 Quadratmeter Wohnfläche, Baujahr 1996, die Fenster sind vor sechs Jahren erneuert worden. Was würde uns das kosten? Beste Grüße, Ingo Falkenberg',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Ölheizung durch Wärmepumpe ersetzen', güte: 'sicher', zitat: 'wir denken über eine Wärmepumpe nach' },
+          { feld: 'Wohnfläche', wert: '160 Quadratmeter', güte: 'sicher', zitat: 'Das Haus hat 160 Quadratmeter Wohnfläche' },
+          { feld: 'Baujahr', wert: '1996', güte: 'sicher', zitat: 'Baujahr 1996' },
+          { feld: 'Anrede', wert: 'Herr Falkenberg', güte: 'sicher', zitat: 'Beste Grüße, Ingo Falkenberg' },
+          { feld: 'Heizlast', wert: '', güte: 'fehlt', zitat: 'Ohne Heizlastberechnung steht die Leistung der Wärmepumpe nicht fest' },
+          { feld: 'Wärmeübergabe', wert: '', güte: 'fehlt', zitat: 'Heizkörper oder Fußbodenheizung, das steht nicht in der Mail' },
+          { feld: 'Aufstellort', wert: '', güte: 'fehlt', zitat: '' }
+        ],
+        mengen: [
+          { name: 'Wärmepumpe Luft Wasser, 8 kW', menge: null, güte: 'fehlt', herkunft: 'Die Leistung ergibt sich aus der Heizlast, und die ist nicht berechnet. Eine Wärmepumpe nach Wohnfläche anzubieten, geht regelmäßig daneben.' },
+          { name: 'Heizkörper tauschen', menge: null, güte: 'fehlt', herkunft: 'Ob die vorhandenen Heizkörper mit niedriger Vorlauftemperatur zurechtkommen, zeigt erst der Blick vor Ort.' }
+        ]
+      },
+      {
+        id: 'S-2084', kanal: 'Formular', kanalIcon: '▤',
+        kunde: 'Bernd Kastner', auftraggeber: 'privat',
+        eingang: 'vorgestern, 15:30', frist: 'erledigt', status: 'abgeschlossen', freigegebenAnfang: true,
+        text: 'Über das Kontaktformular. Die Gastherme ist ausgefallen, Baujahr 2004. Bitte Austausch anbieten, es eilt.',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Brennwerttherme austauschen', güte: 'sicher', zitat: 'Die Gastherme ist ausgefallen … Bitte Austausch anbieten' },
+          { feld: 'Baujahr', wert: '2004', güte: 'sicher', zitat: 'Baujahr 2004' },
+          { feld: 'Dringlichkeit', wert: 'eilt', güte: 'sicher', zitat: 'es eilt' },
+          { feld: 'Anrede', wert: 'Herr Kastner', güte: 'sicher', zitat: 'aus dem Formularfeld Name' },
+          { feld: 'Abgasführung', wert: 'unverändert nutzbar', güte: 'abgeleitet', zitat: 'beim Ortstermin am 16.08.2026 in Augenschein genommen' }
+        ],
+        mengen: [
+          { name: 'Brennwerttherme austauschen', menge: 1, güte: 'genannt', herkunft: 'vom Kunden im Formular genannt' },
+          { name: 'Monteurstunde', menge: 6, güte: 'gemessen', zusatz: 'Abgasführung und Inbetriebnahme', herkunft: 'beim Ortstermin am 16.08.2026 aufgenommen' }
+        ]
+      }
+    ]
+  },
+
+  maler: {
+    kurz: 'Maler',
+    betrieb: 'Malerbetrieb Brandt',
+    zusatz: 'Maler und Lackierer',
+    antwortzeit: '2 Stunden',
+    antwortnote: 'vorher zwei Tage',
+    eigeneRegel: 'Fassaden werden nur mit Gerüst angeboten, nie ohne.',
+    /* Trifft M-0729 mit 10.290 Euro und laesst die bereits freigegebene
+       M-0728 mit 3.787 Euro aus. */
+    terminAb: 5000,
+    preisliste: [
+      { name: 'Wände streichen, zweimal', preis: 9.8, einheit: 'je Quadratmeter' },
+      { name: 'Decken streichen', preis: 11.4, einheit: 'je Quadratmeter' },
+      { name: 'Tapete entfernen', preis: 6.2, einheit: 'je Quadratmeter' },
+      { name: 'Raufaser tapezieren', preis: 12.6, einheit: 'je Quadratmeter' },
+      { name: 'Fassade streichen', preis: 24.5, einheit: 'je Quadratmeter' },
+      { name: 'Gerüst stellen und vorhalten', preis: 11.9, einheit: 'je Quadratmeter' },
+      { name: 'Malerstunde', preis: 58, einheit: 'je Stunde' }
+    ],
+    anfragen: [
+      {
+        id: 'M-0731', kanal: 'WhatsApp', kanalIcon: '✆',
+        kunde: 'Bianca Groß', auftraggeber: 'privat',
+        eingang: 'heute, 08:05', frist: 'heute', status: 'offen',
+        text: 'Hallo Herr Brandt, unsere Mieter sind ausgezogen, die Wohnung muss gestrichen werden, bevor die neuen einziehen. Drei Zimmer, Flur und Küche, zusammen 78 Quadratmeter Wohnfläche. In zwei Zimmern ist noch alte Tapete drauf. Die neuen Mieter kommen am 15. September. Viele Grüße, Bianca Groß',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Wohnung streichen nach Auszug', güte: 'sicher', zitat: 'die Wohnung muss gestrichen werden, bevor die neuen einziehen' },
+          { feld: 'Räume', wert: 'drei Zimmer, Flur, Küche', güte: 'sicher', zitat: 'Drei Zimmer, Flur und Küche' },
+          { feld: 'Wohnfläche', wert: '78 Quadratmeter', güte: 'sicher', zitat: 'zusammen 78 Quadratmeter Wohnfläche' },
+          { feld: 'Termin', wert: 'fertig bis 15. September', güte: 'sicher', zitat: 'Die neuen Mieter kommen am 15. September' },
+          { feld: 'Anrede', wert: 'Frau Groß', güte: 'sicher', zitat: 'Viele Grüße, Bianca Groß' },
+          { feld: 'Farbton', wert: '', güte: 'fehlt', zitat: '' },
+          { feld: 'Zustand der Wände', wert: '', güte: 'fehlt', zitat: 'Wie viel auszubessern ist, steht nicht in der Nachricht' }
+        ],
+        mengen: [
+          { name: 'Wände streichen, zweimal', menge: 196, güte: 'gemessen', herkunft: 'Aufmaß vom 16.08.2026, Raumbuch mit fünf Räumen' },
+          { name: 'Decken streichen', menge: 78, güte: 'gezählt', herkunft: 'entspricht der genannten Wohnfläche von 78 Quadratmetern' },
+          { name: 'Tapete entfernen', menge: 46, güte: 'gemessen', herkunft: 'Aufmaß vom 16.08.2026, die beiden tapezierten Zimmer' },
+          { name: 'Malerstunde', menge: null, güte: 'fehlt', zusatz: 'Ausbesserungen', herkunft: 'Was auszubessern ist, zeigt sich erst nach dem Entfernen der Tapete. Der Assistent setzt dafür keine Pauschale an.' }
+        ]
+      },
+      {
+        id: 'M-0730', kanal: 'Telefon', kanalIcon: '☎',
+        kunde: 'Anke Rehberg', auftraggeber: 'Praxis am Marktplatz',
+        eingang: 'gestern, 13:50', frist: 'morgen', status: 'in Arbeit',
+        text: 'Telefonnotiz, aufgenommen von der Telefon-Assistentin. Wartezimmer und Flur der Praxis sollen gestrichen werden, aber nur am Wochenende, weil die Praxis unter der Woche läuft. Etwa 60 Quadratmeter Wandfläche, sagt Frau Rehberg. Rückruf erbeten.',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Wartezimmer und Flur streichen', güte: 'sicher', zitat: 'Wartezimmer und Flur der Praxis sollen gestrichen werden' },
+          { feld: 'Zeitfenster', wert: 'nur am Wochenende', güte: 'sicher', zitat: 'aber nur am Wochenende, weil die Praxis unter der Woche läuft' },
+          { feld: 'Anrede', wert: 'Frau Rehberg', güte: 'sicher', zitat: 'sagt Frau Rehberg' },
+          { feld: 'Wandfläche', wert: 'etwa 60 Quadratmeter', güte: 'abgeleitet', zitat: 'vom Kunden geschätzt, nicht gemessen' },
+          { feld: 'Farbton', wert: '', güte: 'fehlt', zitat: '' },
+          { feld: 'Möbel räumen', wert: '', güte: 'fehlt', zitat: 'Ob die Praxis selbst räumt, steht nicht in der Notiz' }
+        ],
+        mengen: [
+          { name: 'Wände streichen, zweimal', menge: null, güte: 'fehlt', herkunft: 'Die sechzig Quadratmeter sind vom Kunden geschätzt. Der Assistent rechnet damit nicht, er schlägt ein Aufmaß vor.' },
+          { name: 'Malerstunde', menge: null, güte: 'fehlt', zusatz: 'Zuschlag Wochenende', herkunft: 'Ohne Flächen keine Stunden.' }
+        ]
+      },
+      {
+        id: 'M-0729', kanal: 'E-Mail', kanalIcon: '✉',
+        kunde: 'T. Barkhausen', auftraggeber: 'Hausverwaltung Lindenhof',
+        eingang: 'vorgestern, 10:20', frist: 'übermorgen', status: 'offen',
+        text: 'Sehr geehrte Damen und Herren, die Fassade unseres Mehrfamilienhauses in der Lindenstraße soll gestrichen werden. Das Haus hat drei Vollgeschosse und eine Fassadenfläche von rund 420 Quadratmetern laut unserer Bestandsakte. Wir bitten um ein Angebot. Mit freundlichen Grüßen, T. Barkhausen',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Fassade streichen', güte: 'sicher', zitat: 'die Fassade unseres Mehrfamilienhauses … soll gestrichen werden' },
+          { feld: 'Fläche', wert: 'rund 420 Quadratmeter', güte: 'sicher', zitat: 'eine Fassadenfläche von rund 420 Quadratmetern laut unserer Bestandsakte' },
+          { feld: 'Geschosse', wert: '3', güte: 'sicher', zitat: 'Das Haus hat drei Vollgeschosse' },
+          { feld: 'Anrede', wert: '', güte: 'fehlt', zitat: 'nur „T. Barkhausen" genannt, der Vorname steht nicht in der Mail' },
+          { feld: 'Gerüst', wert: '', güte: 'fehlt', zitat: 'Wer das Gerüst stellt, steht nicht in der Mail' },
+          { feld: 'Untergrund', wert: '', güte: 'fehlt', zitat: 'Ob die Fassade tragfähig ist, steht nicht da' }
+        ],
+        mengen: [
+          { name: 'Fassade streichen', menge: 420, güte: 'genannt', herkunft: 'aus der Bestandsakte der Verwaltung, nicht selbst gemessen' },
+          { name: 'Gerüst stellen und vorhalten', menge: null, güte: 'fehlt', herkunft: 'Der Betrieb bietet Fassaden nur mit Gerüst an. Ob die Verwaltung eines stellt, steht nicht in der Anfrage, deshalb bleibt die Position offen.' }
+        ]
+      },
+      {
+        id: 'M-0728', kanal: 'Formular', kanalIcon: '▤',
+        kunde: 'Sylvia Brenner', auftraggeber: 'Wohnungsgenossenschaft Nordstern',
+        eingang: 'vor drei Tagen, 09:15', frist: 'erledigt', status: 'abgeschlossen', freigegebenAnfang: true,
+        text: 'Über das Kontaktformular. Das Treppenhaus in der Nordstraße 12, fünf Etagen, soll gestrichen werden. Ein Aufmaß liegt bei.',
+        erkannt: [
+          { feld: 'Arbeit', wert: 'Treppenhaus streichen', güte: 'sicher', zitat: 'Das Treppenhaus in der Nordstraße 12 … soll gestrichen werden' },
+          { feld: 'Etagen', wert: '5', güte: 'sicher', zitat: 'fünf Etagen' },
+          { feld: 'Unterlagen', wert: 'Aufmaß beigefügt', güte: 'sicher', zitat: 'Ein Aufmaß liegt bei' },
+          { feld: 'Anrede', wert: 'Frau Brenner', güte: 'sicher', zitat: 'aus dem Formularfeld Name' }
+        ],
+        mengen: [
+          { name: 'Wände streichen, zweimal', menge: 312, güte: 'gemessen', herkunft: 'Aufmaß der Genossenschaft vom 12.08.2026' },
+          { name: 'Decken streichen', menge: 64, güte: 'gemessen', herkunft: 'Aufmaß der Genossenschaft vom 12.08.2026' }
+        ]
+      }
+    ]
+  }
+};
+
+const GEWERK_LISTE = ['elektro', 'shk', 'maler'];
+
+/* ---------------------------------------------------- Werkseinstellung */
+/* Was der Betrieb dem Assistenten beigebracht hat. Der STANDARD wird aus
+   den Stammdaten des Gewerks gezogen und nie angefasst. Er ist der
+   Vergleichspunkt fuer „geaendert" und fuer das Zuruecksetzen. Wird er aus
+   der Preisliste abgeleitet statt danebengeschrieben, kann er nicht
+   auseinanderlaufen, wenn jemand eine Position ergaenzt. */
+const tiefeKopie = x => JSON.parse(JSON.stringify(x));
+
+function werkseinstellung(gk) {
+  const w = GEWERKE[gk];
+  return {
+    preise: Object.fromEntries(w.preisliste.map(p => [p.name, p.preis])),
+    /* Eine abgeschaltete Position steht dem Assistenten nicht zur
+       Verfuegung. Er bepreist sie dann nicht, sondern legt sie offen hin. */
+    aktiv: Object.fromEntries(w.preisliste.map(p => [p.name, true])),
+    eigeneRegeln: [w.eigeneRegel],
+    /* Standardmaessig AN, damit die Regel ohne Zutun etwas bewirkt und man
+       ihre Wirkung auch am Ausschalten sieht. */
+    terminRegel: { an: true, ab: w.terminAb },
+    /* Standardmaessig AUS. Im Beispielbestand hat fast jede offene Anfrage
+       eine Frage an den Kunden. Stuende die Regel auf AN, waere beim
+       ersten Blick alles angehalten, und der Prototyp saehe kaputt aus
+       statt streng. */
+    fragenRegel: { an: false },
+    zuschlag: { an: false, bez: 'Materialteuerung', prozent: 5 },
+    brief: { gruss: 'Guten Tag', schluss: 'Viele Grüße' }
+  };
+}
+
+/* ----------------------------------------------------------- Zustand */
+const zustand = {
+  gewerk: 'elektro',
+  seite: 'uebersicht',
+  offen: null,
+  schritt: 'pruefen',
+  freigegeben: {},
+  notizen: {},
+  /* Die Einstellungen liegen JE GEWERK, nicht global. Ein Betrieb ist ein
+     Betrieb, und ein hier geaenderter Preis darf beim Umschalten nicht im
+     fremden Haus auftauchen. */
+  ein: Object.fromEntries(GEWERK_LISTE.map(gk => [gk, werkseinstellung(gk)])),
+  /* Auch der halb getippte Regelentwurf gehoert dem Betrieb. Er liegt im
+     Zustand und nicht nur im Eingabefeld, sonst ist er weg, sobald daneben
+     ein Schalter ein Neuzeichnen ausloest. */
+  entwurfRegel: Object.fromEntries(GEWERK_LISTE.map(gk => [gk, ''])),
+  /* Der Vor-Ort-Termin, den die Schwellenregel verlangt. Je Anfrage. */
+  terminWar: {}
+};
+
+const g = () => GEWERKE[zustand.gewerk];
+const ein = () => zustand.ein[zustand.gewerk];
+const eur = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR',
+  minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const zahl = n => n.toLocaleString('de-DE');
+const anfragen = () => g().anfragen;
+const anfrage = id => anfragen().find(a => a.id === id) || anfragen()[0];
+const stammPreis = name => (g().preisliste.find(p => p.name === name) || {}).preis;
+/* Der eingestellte Preis gilt, der Stammpreis ist nur der Rueckfall. Eine
+   Position, die es in der Preisliste gar nicht gibt, liefert weiter
+   `undefined`, darauf verlaesst sich `belegteMenge`. */
+const preisVon = name => {
+  if (stammPreis(name) === undefined) return undefined;
+  const p = ein().preise[name];
+  return p === undefined ? stammPreis(name) : p;
+};
+const posAktiv = name => ein().aktiv[name] !== false;
+const einheitVon = name => (g().preisliste.find(p => p.name === name) || {}).einheit || '';
+
+/* Bepreist wird NUR, was gemessen, gezaehlt oder vom Kunden genannt ist.
+   Ein Erfahrungswert des Betriebs (`abgeleitet`) traegt zwar eine Zahl,
+   ist aber genau das, wovor die fuenfte Regel schuetzt, und bleibt
+   deshalb ohne Preis.
+
+   EIN FILTER, DER DIE GUETE NICHT LIEST, IST HIER DER TEUERSTE FEHLER.
+   Er bepreiste jede Menge mit einer Zahl, also auch die Erfahrungswerte,
+   waehrend eine Zeile darueber und die Betriebsregel auf der Seite
+   „Assistent anlernen" das Gegenteil versprechen. Sichtbar wird das nur, wenn jemand die bepreisten Zeilen gegen die
+   genannte Guete haelt. Ein Prototyp, dessen einziges Versprechen „wir schaetzen nicht"
+   lautet, darf genau diesen Fehler nicht selbst machen. */
+const BEPREISTE_GUETEN = ['gemessen', 'gezählt', 'genannt'];
+const belegteMenge = m => m.menge !== null && BEPREISTE_GUETEN.includes(m.güte)
+                          && preisVon(m.name) !== undefined
+                          && posAktiv(m.name);
+const bepreisbar = a => a.mengen.filter(belegteMenge);
+const offenePosten = a => a.mengen.filter(m => !belegteMenge(m));
+/* Warum eine Position ohne Preis dasteht. Der Grund gehoert an die Zeile,
+   sonst sieht eine abgeschaltete Position genauso aus wie eine, deren
+   Menge fehlt, und der Betrieb sucht den Fehler an der falschen Stelle. */
+const ABGESCHALTET = 'vom Betrieb abgeschaltet, deshalb ohne Preis';
+function offenGrund(m) {
+  if (preisVon(m.name) !== undefined && !posAktiv(m.name)) return ABGESCHALTET;
+  if (m.menge === null) return 'Menge steht noch nicht fest';
+  return 'Erfahrungswert, nicht belegt, deshalb ohne Preis';
+}
+
+/* Die Summe der Positionen, ohne Zuschlag. Sie steht als Zwischenzeile im
+   Angebot, damit der Zuschlag darunter nachvollziehbar bleibt. */
+const postenSumme = a => bepreisbar(a).reduce((s, m) => s + m.menge * preisVon(m.name), 0);
+const runde = n => Math.round(n * 100) / 100;
+const zuschlagBetrag = a => {
+  const z = ein().zuschlag;
+  const basis = postenSumme(a);
+  return z.an && basis > 0 ? runde(basis * z.prozent / 100) : 0;
+};
+/* `netto` ist bewusst die Summe MIT Zuschlag. An dieser Zahl haengen
+   Uebersicht, Anfragenliste, Angebotsliste, Anschreiben und Freigabe. Waere
+   der Zuschlag nur in der Angebotstabelle drin, zeigte jede andere Stelle
+   einen Betrag, den der Kunde so nie zahlt. */
+const netto = a => runde(postenSumme(a) + zuschlagBetrag(a));
+/* Es gibt GENAU EINEN Zustandsspeicher fuer die Freigabe.
+   Vorher las `istFreigegeben` zusaetzlich `a.status`, waehrend der Knopf
+   nur `zustand.freigegeben` loeschte. Fuer die drei Anfragen, die schon
+   im Datensatz freigegeben sind, war „Freigabe zuruecknehmen" damit
+   wirkungslos, ohne jede Rueckmeldung. Auffaellig wird das erst beim Durchklicken. */
+const istFreigegeben = a => !!zustand.freigegeben[zustand.gewerk + a.id];
+
+for (const gk of GEWERK_LISTE) {
+  for (const a of GEWERKE[gk].anfragen) {
+    if (a.freigegebenAnfang) zustand.freigegeben[gk + a.id] = true;
+  }
+}
+const offeneAnfragen = () => anfragen().filter(a => !istFreigegeben(a));
+const luecken = a => a.erkannt.filter(e => e.güte === 'fehlt');
+const regeln = () => GEMEINSAME_REGELN.concat(ein().eigeneRegeln);
+
+/* ------------------------------------------------------------- Regeln */
+/* Was die eingeschalteten Regeln an DIESER Anfrage bewirken. Eine Sperre
+   haelt die Freigabe an, ein Hinweis steht nur daneben. Beides wird an der
+   Anfrage angezeigt und auf dem Anlern-Bildschirm gezaehlt, damit die
+   Wirkung einer Einstellung sichtbar ist, bevor man sie sucht. */
+function regelBefunde(a) {
+  const b = [];
+  const r = ein();
+  if (r.terminRegel.an && bepreisbar(a).length && netto(a) >= r.terminRegel.ab
+      && !zustand.terminWar[zustand.gewerk + a.id]) {
+    b.push({ art: 'sperre', schluessel: 'termin',
+      text: 'Über ' + eur(r.terminRegel.ab) + ', deshalb geht das Angebot erst nach dem Termin vor Ort raus.' });
+  }
+  if (r.fragenRegel.an && kundenfragen(a).length) {
+    b.push({ art: 'sperre', schluessel: 'fragen',
+      text: kundenfragen(a).length === 1
+        ? 'Eine Frage an den Kunden ist offen, deshalb ist das Angebot angehalten.'
+        : kundenfragen(a).length + ' Fragen an den Kunden sind offen, deshalb ist das Angebot angehalten.' });
+  }
+  if (r.zuschlag.an && bepreisbar(a).length) {
+    b.push({ art: 'hinweis', schluessel: 'zuschlag',
+      text: r.zuschlag.bez + ' mit ' + r.zuschlag.prozent + ' Prozent ist aufgeschlagen, das sind ' + eur(zuschlagBetrag(a)) + '.' });
+  }
+  return b;
+}
+const gesperrt = a => regelBefunde(a).some(x => x.art === 'sperre');
+const freigabeMoeglich = a => !gesperrt(a);
+
+/* Denselben Wert einmal mit der Werkseinstellung rechnen, ohne den
+   laufenden Zustand zu verlieren. Ohne diesen Vergleich waere „plus 240
+   Euro gegenueber dem Standard" geraten statt gerechnet. */
+function mitStandard(fn) {
+  const merk = zustand.ein[zustand.gewerk];
+  zustand.ein[zustand.gewerk] = werkseinstellung(zustand.gewerk);
+  try { return fn(); } finally { zustand.ein[zustand.gewerk] = merk; }
+}
+
+/* Geaendert wird JE GEWERK gemeldet. Eine Aenderung im Malerbetrieb darf
+   den Elektrobetrieb nicht als geaendert markieren. */
+const geaendert = () =>
+  JSON.stringify(zustand.ein[zustand.gewerk]) !== JSON.stringify(werkseinstellung(zustand.gewerk))
+  || !!zustand.entwurfRegel[zustand.gewerk].trim();
+
+/* Eine Zahl aus einem Zahlenfeld, oder null. Leer, Text und negative Werte
+   liefern null, und der Aufrufer laesst dann den alten Wert stehen. Null
+   ist ein gueltiger Preis und wird ausdruecklich zugelassen, ein GELEERTES
+   Feld darf aber keinen Preis auf null setzen. Das deutsche Komma wird
+   angenommen, sonst macht die Eingabe „8,40" aus dem Preis eine Acht. */
+function preisOderNull(wert) {
+  const roh = String(wert).trim().replace(',', '.');
+  if (!roh) return null;
+  const z = Number(roh);
+  if (!isFinite(z) || z < 0) return null;
+  return runde(z);
+}
+
+function el(tag, attrs, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'klasse') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v);
+    else e.setAttribute(k, v);
+  }
+  /* `flat()` ohne Tiefe flacht nur EINE Ebene ab. Eine Karte, die eine
+     Liste UND darunter ein `map()` liefert, erzeugt aber ein Array im
+     Array, und `appendChild` bekommt dann kein Element, sondern ein Array.
+     Die Ansicht bleibt komplett leer, ohne sichtbare Fehlermeldung.
+     Auffaellig wird das nur an einer Messung des gerenderten Textes, der
+     dann 0 Zeichen meldet, nicht beim Durchklicken. */
+  for (const k of kinder.flat(Infinity)) {
+    if (k === null || k === undefined || k === false) continue;
+    e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k);
+  }
+  return e;
+}
+
+/* Ein einzeiliges Feld bricht nie um. Steht dort ein langer Freitext, sieht
+   der Nutzer auf einem schmalen Geraet nur einen Ausschnitt und muss im Feld
+   wischen. Gemessen wurden 493 Pixel Inhalt in einem 318 Pixel breiten Feld bei 390
+   Pixel Bildschirmbreite. Ab einer
+   Laenge, die dort nicht mehr passt, wird deshalb ein mehrzeiliges Feld
+   erzeugt. Es sieht gleich aus und traegt denselben Wert, `.value` liest ihn
+   unveraendert, am Verhalten aendert sich also nichts. */
+const WERT_LANG = 38;
+
+/* Ein mehrzeiliges Feld nimmt einen Zeilenumbruch an, ein einzeiliges wirft
+   ihn nach HTML-Spezifikation still weg. Die Umstellung auf `textarea` hat
+   damit eine Moeglichkeit GESCHAFFEN, die es vorher nicht gab, ein Enter im
+   Feld landete roh im Kundenanschreiben und brach dort mitten im Satz um.
+   
+   Eine Behebung ist selbst eine Aenderung und braucht ihre eigene Messung. */
+function einzeilig(s) {
+  /* Macht aus einer Nutzereingabe eine einzige Textzeile.
+
+     Vier Anlaeufe waren noetig. Erst `\r\n`, dann der Tabulator aus Word- und Excel-Kopien,
+     zuletzt die Unicode-Zeichen oberhalb ASCII. Am teuersten war nicht
+     die Luecke selbst, sondern dass hier „ALLE Steuerzeichen" stand,
+     waehrend die Regex nur den ASCII-Bereich traf. Eine Zusage im
+     Kommentar, die der Code nicht haelt, ist schlimmer als gar keine,
+     weil der naechste Leser sich darauf verlaesst.
+
+     Abgedeckt sind jetzt, und mehr ausdruecklich nicht:
+       - ASCII-Steuerzeichen `\x00-\x1F` und `\x7F`
+       - geschuetztes und schmales Leerzeichen, U+00A0 und U+202F,
+         sie kommen praktisch bei jeder Word-Kopie mit
+       - Zeilen- und Absatztrenner U+2028 und U+2029
+       - Nullbreiten- und Formatzeichen U+200B bis U+200D, U+2060, U+FEFF
+       - die uebrigen Unicode-Leerzeichen U+1680, U+2000-U+200A, U+205F, U+3000
+     NICHT abgedeckt sind Bidi-Steuerzeichen wie U+202A bis U+202E. Sie
+     wuerden die Leserichtung drehen, sind aber in einem deutschen
+     Angebotstext kein realistischer Eingabefall. Das ist eine benannte
+     Grenze, keine Nachlaessigkeit.
+
+     Zum Schluss wird mehrfacher Leerraum zusammengezogen, sonst bleibt
+     an der Stelle des entfernten Zeichens eine Luecke im Satz stehen. */
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/[\x00-\x1F\x7F\u00A0\u1680\u2000-\u200D\u2028\u2029\u202F\u205F\u2060\u3000\uFEFF]+/g, ' ')
+    .replace(/ {2,}/g, ' ');
+}
+
+function wertFeld(attrs, wert) {
+  const w = einzeilig(wert);
+  if (w.length > WERT_LANG) {
+    /* Der Umbruch wird schon beim Tippen und beim Einfuegen entfernt, damit
+       der Nutzer gar nicht erst glaubt, er koenne hier Absaetze setzen. Die
+       Schreibstelle im `onchange` des Aufrufers ist zusaetzlich abgesichert,
+       weil ein direkt gesetzter Wert kein `input`-Ereignis ausloest. */
+    const putzen = ev => {
+      if (!/[\r\n]/.test(ev.target.value)) return;
+      const pos = ev.target.selectionStart;
+      ev.target.value = einzeilig(ev.target.value);
+      if (ev.target.setSelectionRange) ev.target.setSelectionRange(pos, pos);
+    };
+    return el('textarea',
+      Object.assign({ klasse: 'eng', rows: '2', oninput: putzen }, attrs), w);
+  }
+  return el('input', Object.assign({ type: 'text', value: w }, attrs));
+}
+
+/* Neu zeichnen und den Schreibfokus zurueckholen.
+   Eine Einstellung wirkt sofort, dafuer wird der ganze Bildschirm neu
+   gebaut, und dabei geht das Feld verloren, in dem gerade getippt wurde.
+   Die Felder loesen deshalb bei `change` aus und nicht bei jedem
+   Tastendruck, sonst waere der Fokus schon nach der ersten Ziffer weg. */
+function zeichneMitFokus(id) {
+  zeichne();
+  const w = document.getElementById(id);
+  if (!w) return;
+  w.focus();
+  /* `setSelectionRange` wirft bei einem Zahlenfeld, deshalb nur bei Text. */
+  if (w.tagName === 'TEXTAREA' || (w.tagName === 'INPUT' && w.type === 'text')) {
+    w.setSelectionRange(w.value.length, w.value.length);
+  }
+}
+
+/* Die Marke „geändert" und den Zurücksetzen-Knopf nachziehen, OHNE neu zu
+   zeichnen. Wird beim Tippen im Regelfeld gerufen, wo ein volles
+   Neuzeichnen den Schreibfokus kosten wuerde. */
+function standAktualisieren() {
+  const pille = document.getElementById('stand-pille');
+  const knopf = document.getElementById('knopf-zuruecksetzen');
+  const gea = geaendert();
+  if (pille) {
+    pille.textContent = gea ? 'geändert' : 'Standard';
+    pille.className = 'pille ' + (gea ? 'p-gold' : 'p-grau');
+  }
+  if (knopf) knopf.disabled = !gea;
+}
+
+/* -------------------------------------------------------- Adressen
+   Jede Ansicht hat ihre eigene Adresse, etwa #maler/anfrage/M-0729.
+   Das ist erstens der Messweg fuer die Abnahme und zweitens der Weg,
+   jemandem genau die eine Ansicht zu schicken, um die es geht. */
+const SCHRITTE = ['pruefen', 'mengen', 'angebot', 'freigabe'];
+
+function hashSchreiben() {
+  const teile = [zustand.gewerk, zustand.seite];
+  if (zustand.seite === 'anfrage' && zustand.offen) teile.push(zustand.offen, zustand.schritt);
+  const neu = '#' + teile.join('/');
+  if (location.hash !== neu) history.replaceState(null, '', neu);
+}
+
+function hashLesen() {
+  const teile = decodeURIComponent(location.hash.replace(/^#/, '')).split('/').filter(Boolean);
+  if (teile.length && GEWERKE[teile[0]]) zustand.gewerk = teile[0];
+  const seiten = ['uebersicht', 'anfragen', 'anfrage', 'angebote', 'anlernen'];
+  if (teile.length > 1 && seiten.includes(teile[1])) zustand.seite = teile[1];
+  if (teile.length > 2) zustand.offen = teile[2];
+  if (teile.length > 3 && SCHRITTE.includes(teile[3])) zustand.schritt = teile[3];
+  if (zustand.seite === 'anfrage') {
+    const treffer = anfragen().find(a => a.id === zustand.offen);
+    if (!treffer) { zustand.seite = 'uebersicht'; zustand.offen = null; }
+  }
+}
+
+function gehe(seite, id) {
+  zustand.seite = seite;
+  if (id) zustand.offen = id;
+  if (seite === 'anfrage') zustand.schritt = 'pruefen';
+  zeichne();
+  const bahn = document.querySelector('.bahn');
+  if (bahn) bahn.scrollTop = 0;
+}
+
+function gewerkWechseln(schluessel) {
+  zustand.gewerk = schluessel;
+  zustand.seite = 'uebersicht';
+  zustand.offen = null;
+  zustand.schritt = 'pruefen';
+  zeichne();
+}
+
+/* ------------------------------------------------------- Navigation */
+function navigation() {
+  const punkte = [
+    ['uebersicht', '◫', 'Übersicht', ''],
+    ['anfragen', '✉', 'Anfragen', String(offeneAnfragen().length)],
+    ['angebote', '◰', 'Angebote', ''],
+    ['anlernen', '⚙', 'Assistent anlernen', '']
+  ];
+  return el('nav', { klasse: 'nav', 'aria-label': 'Hauptnavigation' },
+    el('div', { klasse: 'marke' },
+      el('div', { klasse: 'monogramm', 'aria-hidden': 'true', text: 'B' }),
+      el('div', { klasse: 'marke-text' },
+        el('span', { klasse: 'marke-name', text: g().betrieb }),
+        el('span', { klasse: 'marke-sub', text: 'KI-Büro für Handwerksbetriebe' }))),
+    el('ul', { klasse: 'nav-liste' },
+      punkte.map(([id, icon, label, anzahl]) => el('li', {},
+        el('button', {
+          klasse: 'nav-punkt',
+          'aria-current': zustand.seite === id || (id === 'anfragen' && zustand.seite === 'anfrage') ? 'page' : null,
+          onclick: () => gehe(id)
+        },
+          el('span', { klasse: 'nav-icon', 'aria-hidden': 'true', text: icon }),
+          el('span', { text: label }),
+          anzahl ? el('span', { klasse: 'nav-zahl', text: anzahl }) : null)))),
+    el('div', { klasse: 'nav-fuss' },
+      el('div', { klasse: 'nav-hinweis' },
+        el('b', { text: 'Nichts geht ohne dich raus. ' }),
+        'Der Assistent legt es fertig hin, freigegeben wird von Hand.'),
+      el('div', { klasse: 'nutzer' },
+        el('div', { klasse: 'nutzer-kreis', 'aria-hidden': 'true', text: CHEF.kuerzel }),
+        el('div', {},
+          el('div', { klasse: 'nutzer-name', text: CHEF.name }),
+          el('div', { klasse: 'nutzer-rolle', text: CHEF.rolle })))));
+}
+
+function gewerkeSchalter() {
+  return el('div', { klasse: 'schalter', role: 'group', 'aria-label': 'Gewerk wechseln' },
+    GEWERK_LISTE.map(s => el('button', {
+      klasse: 'schalter-knopf',
+      'aria-pressed': zustand.gewerk === s ? 'true' : 'false',
+      onclick: () => gewerkWechseln(s)
+    }, GEWERKE[s].kurz)));
+}
+
+function kopf(kicker, titel, rechts) {
+  return el('header', { klasse: 'kopf' },
+    el('div', { klasse: 'kopf-text' },
+      el('p', { klasse: 'kopf-kicker', text: kicker }),
+      el('h1', { klasse: 'kopf-titel', text: titel })),
+    rechts || null,
+    gewerkeSchalter());
+}
+
+function gütePille(güte) {
+  const gold = ['abgeleitet', 'genannt'];
+  const gruen = ['sicher', 'gemessen', 'gezählt'];
+  const klasse = gruen.includes(güte) ? 'p-gruen' : gold.includes(güte) ? 'p-gold' : 'p-rot';
+  const text = güte === 'sicher' ? 'belegt' : güte;
+  return el('span', { klasse: 'pille ' + klasse, text: text });
+}
+
+function wertVon(a, feld) {
+  const e = a.erkannt.find(x => x.feld === feld);
+  return e && e.wert ? e.wert : 'offen';
+}
+
+function kurzzeile(a) {
+  return wertVon(a, 'Arbeit') + ', ' + a.kanal;
+}
+
+/* -------------------------------------------------------- Übersicht */
+function seiteUebersicht() {
+  const offen = offeneAnfragen();
+  const heute = offen.filter(a => a.frist === 'heute').length;
+  const wert = offen.reduce((s, a) => s + netto(a), 0);
+  const ohneMenge = offen.reduce((s, a) => s + offenePosten(a).length, 0);
+  /* Nicht jede offene Anfrage wird ein Angebot. Wo keine Menge belegt ist,
+     liegt ein Terminvorschlag bereit, und das wird auch so gezaehlt. */
+  const mitPreis = offen.filter(a => bepreisbar(a).length).length;
+  const nurTermin = offen.length - mitPreis;
+  const kennzahlen = [
+    ['Offene Anfragen', String(offen.length),
+      heute === 1 ? 'eine davon heute fällig' : heute + ' davon heute fällig', heute ? 'warn' : ''],
+    ['Angebote fertig vorbereitet', String(mitPreis),
+      nurTermin ? 'dazu ' + (nurTermin === 1 ? 'ein Terminvorschlag' : nurTermin + ' Terminvorschläge') + ' ohne Preis'
+                : 'warten auf deine Freigabe', ''],
+    ['Wert im Trichter', eur(wert), 'netto, ohne die offenen Positionen', ''],
+    ['Zeit bis zur Antwort', g().antwortzeit, g().antwortnote, 'gut']
+  ];
+  return [
+    kopf(g().betrieb + ', ' + g().zusatz, 'Übersicht',
+      el('button', { klasse: 'knopf k-gold', onclick: () => gehe('anfragen') },
+        'Anfragen durchgehen')),
+    el('div', { klasse: 'bahn' },
+      el('div', { klasse: 'stapel' },
+        el('div', { klasse: 'gitter g4' },
+          kennzahlen.map(([l, w, n, art]) => el('section', { klasse: 'kennzahl' },
+            el('h2', { klasse: 'kennzahl-label', text: l }),
+            el('p', { klasse: 'kennzahl-wert', text: w }),
+            el('p', { klasse: 'kennzahl-note ' + art, text: n })))),
+        el('div', { klasse: 'gitter g-haupt' },
+          el('section', { klasse: 'karte' },
+            el('div', { klasse: 'karte-kopf' },
+              el('h2', { klasse: 'karte-titel', text: 'Heute zu entscheiden' }),
+              el('span', { klasse: 'pille p-gold', text: offen.length + ' offen' })),
+            el('div', {}, offen.map(a => el('button', {
+              klasse: 'liste-zeile', onclick: () => gehe('anfrage', a.id) },
+              el('span', { klasse: 'kanal', 'aria-hidden': 'true', text: a.kanalIcon }),
+              el('span', { klasse: 'liste-haupt' },
+                el('span', { klasse: 'liste-titel', text: a.kunde + ', ' + a.auftraggeber }),
+                el('span', { klasse: 'liste-sub', text: kurzzeile(a) })),
+              el('span', { klasse: 'liste-rechts' },
+                el('span', { klasse: 'zahl', text: bepreisbar(a).length ? eur(netto(a)) : 'kein Preis' }),
+                el('span', { klasse: 'pille ' + (a.frist === 'heute' ? 'p-rot' : 'p-grau'),
+                  text: 'fällig ' + a.frist })))))),
+          el('div', { klasse: 'stapel' },
+            el('section', { klasse: 'karte' },
+              el('div', { klasse: 'karte-kopf' },
+                el('h2', { klasse: 'karte-titel', text: 'Was der Assistent nicht weiß' }),
+                el('span', { klasse: 'pille p-rot', text: ohneMenge + ' Positionen ohne Preis' })),
+              el('div', { klasse: 'karte-leib stapel' },
+                el('p', { klasse: 'kasten-text',
+                  text: 'Diese Angaben fehlen in den offenen Anfragen. Der Assistent rät sie nicht, er schreibt hin, dass sie fehlen.' }),
+                offen.map(a => el('div', { klasse: 'kasten rot' },
+                  el('p', { klasse: 'kasten-titel', text: a.kunde }),
+                  el('p', { klasse: 'kasten-text',
+                    text: luecken(a).length ? luecken(a).map(l => l.feld).join(', ') : 'nichts offen' }))))),
+            el('section', { klasse: 'karte' },
+              el('div', { klasse: 'karte-kopf' },
+                el('h2', { klasse: 'karte-titel', text: 'So arbeitet der Assistent' })),
+              el('div', { klasse: 'karte-leib' },
+                el('ol', { klasse: 'stapel', style: 'gap:9px' },
+                  ['Die Anfrage kommt rein, per WhatsApp, Telefon, Mail oder über das Formular',
+                   'Er liest sie und schreibt zu jeder Angabe dazu, wo sie herkommt',
+                   'Er holt die Mengen aus dem Aufmaß oder aus dem Plan, geschätzt wird nichts',
+                   'Er rechnet mit deiner Preisliste und legt dir das Angebot fertig hin',
+                   'Du schaust drüber, gibst frei, und erst dann geht es raus'
+                  ].map((t, i) => el('li', { klasse: 'beleg' },
+                    el('span', { klasse: 'pille p-gold', text: String(i + 1) }),
+                    el('span', { text: t }))))))))))
+  ];
+}
+
+/* --------------------------------------------------------- Anfragen */
+function seiteAnfragen() {
+  return [
+    kopf('Alles, was reingekommen ist', 'Anfragen'),
+    el('div', { klasse: 'bahn' },
+      el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: anfragen().length + ' Anfragen' }),
+          el('span', { klasse: 'pille p-grau', text: 'Beispieldaten' })),
+        el('div', { klasse: 'tabelle-rahmen' },
+          el('table', { 'aria-label': 'Liste aller Anfragen mit Eingang, Kunde, Arbeit, Summe und Stand' },
+            el('thead', {}, el('tr', {},
+              ['Eingang', 'Kunde', 'Arbeit', 'Summe netto', 'Stand'].map(t =>
+                el('th', { scope: 'col', text: t })))),
+            el('tbody', {}, anfragen().map(a => el('tr', {
+              klasse: 'klickbar', onclick: () => gehe('anfrage', a.id) },
+              el('td', { klasse: 'zahl' }, a.eingang, el('br'),
+                el('span', { klasse: 'liste-sub', text: a.kanal })),
+              el('td', {}, el('strong', { text: a.kunde }), el('br'),
+                el('span', { klasse: 'liste-sub', text: a.auftraggeber })),
+              el('td', {}, wertVon(a, 'Arbeit'), el('br'),
+                el('span', { klasse: 'liste-sub',
+                  text: bepreisbar(a).length + ' Positionen gerechnet, ' + offenePosten(a).length + ' offen' })),
+              bepreisbar(a).length
+                ? el('td', { klasse: 'zahl', text: eur(netto(a)) })
+                : el('td', { klasse: 'zahl offen-zelle', text: 'noch kein Preis' }),
+              el('td', {}, el('span', {
+                klasse: 'pille ' + (istFreigegeben(a) ? 'p-gruen' : a.frist === 'heute' ? 'p-rot' : 'p-gold'),
+                text: istFreigegeben(a) ? 'freigegeben' : a.status })))))))))
+  ];
+}
+
+/* ------------------------------------------------- Anfrage bearbeiten */
+function seiteAnfrage() {
+  const a = anfrage(zustand.offen);
+  zustand.offen = a.id;
+  const schritte = [['pruefen', 'Anfrage prüfen'], ['mengen', 'Mengen'],
+                    ['angebot', 'Angebot'], ['freigabe', 'Freigabe']];
+  const idx = schritte.findIndex(s => s[0] === zustand.schritt);
+  const teile = { pruefen: schrittPruefen, mengen: schrittMengen,
+                  angebot: schrittAngebot, freigabe: schrittFreigabe };
+  return [
+    kopf('Anfrage ' + a.id + ', reingekommen ' + a.eingang, a.kunde + ', ' + a.auftraggeber,
+      el('button', { klasse: 'knopf k-still', onclick: () => gehe('anfragen') }, 'Zurück zur Liste')),
+    el('div', { klasse: 'bahn' },
+      el('div', { klasse: 'stapel' },
+        el('div', { klasse: 'schritte' }, schritte.map(([id, label], i) =>
+          el('button', {
+            klasse: 'schritt ' + (i === idx ? 'aktiv' : i < idx ? 'fertig' : ''),
+            onclick: () => { zustand.schritt = id; zeichne(); }
+          }, (i < idx ? '✓ ' : (i + 1) + '. ') + label))),
+        (teile[zustand.schritt] || schrittPruefen)(a)))
+  ];
+}
+
+/* Eine Position ohne Preis hat GENAU ZWEI moegliche Gruende, entweder
+   fehlt die Menge ganz, oder sie ist nur ein Erfahrungswert. Der Satz
+   nennt sie getrennt. Vorher hiess es pauschal „Positionen, für die ihm
+   die Menge fehlt", und das war fuer jeden Erfahrungswert schlicht
+   falsch, die Menge steht dort ja da. */
+function standSatz(a) {
+  const offen = offenePosten(a);
+  const fehlend = offen.filter(m => m.menge === null).length;
+  const erfahrung = offen.length - fehlend;
+  const anzahl = bepreisbar(a).length;
+  const saetze = [anzahl === 0 ? 'Keine Position ist bisher belegt und bepreist.'
+    : anzahl === 1 ? 'Eine Position ist belegt und bepreist.'
+    : anzahl + ' Positionen sind belegt und bepreist.'];
+  if (fehlend) saetze.push(fehlend === 1
+    ? 'Bei einer Position fehlt die Menge ganz.'
+    : 'Bei ' + wortzahl(fehlend) + ' Positionen fehlt die Menge ganz.');
+  if (erfahrung) saetze.push(erfahrung === 1
+    ? 'Eine Position trägt nur einen Erfahrungswert und bleibt deshalb ohne Preis.'
+    : wortzahl(erfahrung).charAt(0).toUpperCase() + wortzahl(erfahrung).slice(1) +
+      ' Positionen tragen nur einen Erfahrungswert und bleiben deshalb ohne Preis.');
+  if (!fehlend && !erfahrung) saetze.push('Es fehlt nichts.');
+  return saetze.join(' ');
+}
+
+function schrittPruefen(a) {
+  const belegt = a.erkannt.filter(e => e.güte === 'sicher');
+  const abgeleitet = a.erkannt.filter(e => e.güte === 'abgeleitet');
+  const fehlt = luecken(a);
+  return el('div', { klasse: 'gitter g-haupt' },
+    el('div', { klasse: 'stapel' },
+      el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: 'Das hat der Assistent verstanden' }),
+          el('span', { klasse: 'pille p-gruen', text: belegt.length + ' belegt' }),
+          abgeleitet.length ? el('span', { klasse: 'pille p-gold', text: abgeleitet.length + ' abgeleitet' }) : null,
+          fehlt.length ? el('span', { klasse: 'pille p-rot', text: fehlt.length + ' offen' }) : null),
+        el('div', { klasse: 'karte-leib stapel' },
+          belegt.concat(abgeleitet).map(e => el('div', { klasse: 'feld' },
+            el('label', { klasse: 'feld-label', for: 'f-' + a.id + '-' + e.feld }, e.feld),
+            wertFeld({ id: 'f-' + a.id + '-' + e.feld }, e.wert),
+            el('p', { klasse: 'beleg' },
+              gütePille(e.güte),
+              el('span', { klasse: 'beleg-zitat', text: '„' + e.zitat + '“' })))))),
+      fehlt.length ? el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: 'Das weiß der Assistent nicht' })),
+        el('div', { klasse: 'karte-leib stapel' },
+          el('div', { klasse: 'kasten rot' },
+            el('p', { klasse: 'kasten-titel', text: 'Wird nicht geraten, sondern gefragt' }),
+            el('p', { klasse: 'kasten-text',
+              text: 'Diese Angaben stehen nirgends in der Anfrage. Der Assistent lässt sie leer und fragt sie im Anschreiben ab.' })),
+          fehlt.map(e => el('div', { klasse: 'feld' },
+            el('label', { klasse: 'feld-label', for: 'l-' + a.id + '-' + e.feld }, e.feld + ', fehlt'),
+            el('input', { id: 'l-' + a.id + '-' + e.feld, type: 'text', placeholder: 'noch offen' }),
+            e.zitat ? el('p', { klasse: 'beleg', text: e.zitat }) : null)))) : null),
+    el('div', { klasse: 'stapel' },
+      el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: 'Die Anfrage im Original' }),
+          el('span', { klasse: 'pille p-grau', text: a.kanal })),
+        el('div', { klasse: 'karte-leib' },
+          el('p', { klasse: 'kasten-text', text: a.text }))),
+      el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: 'Nächster Schritt' })),
+        el('div', { klasse: 'karte-leib stapel' },
+          el('div', { klasse: 'kasten gold' },
+            el('p', { klasse: 'kasten-titel', text: 'Mengen' }),
+            el('p', { klasse: 'kasten-text', text: standSatz(a) })),
+          el('button', { klasse: 'knopf k-rand', onclick: () => { zustand.schritt = 'mengen'; zeichne(); } },
+            'Weiter zu den Mengen')))));
+}
+
+function schrittMengen(a) {
+  const offen = offenePosten(a);
+  return el('div', { klasse: 'stapel' },
+    el('section', { klasse: 'karte' },
+      el('div', { klasse: 'karte-kopf' },
+        el('h2', { klasse: 'karte-titel', text: 'Woher jede Menge kommt' }),
+        el('span', { klasse: 'pille p-gruen', text: bepreisbar(a).length + ' belegt' }),
+        offen.length ? el('span', { klasse: 'pille p-rot', text: offen.length + ' offen' }) : null),
+      el('div', { klasse: 'tabelle-rahmen' },
+        el('table', { 'aria-label': 'Mengen der Anfrage mit Herkunft und Güte' },
+          el('thead', {}, el('tr', {},
+            ['Position', 'Menge', 'Woher', 'Herkunft im Klartext'].map(t =>
+              el('th', { scope: 'col', text: t })))),
+          el('tbody', {}, a.mengen.map(m => el('tr', {},
+            el('td', {}, el('strong', { text: m.name }),
+              m.zusatz ? el('span', { klasse: 'liste-sub', text: m.zusatz }) : null),
+            m.menge !== null
+              ? el('td', { klasse: 'zahl', text: zahl(m.menge) })
+              : el('td', { klasse: 'zahl offen-zelle', text: 'offen' }),
+            el('td', {}, gütePille(m.güte)),
+            el('td', { text: m.herkunft }))))))),
+    offen.length ? el('section', { klasse: 'karte' },
+      el('div', { klasse: 'karte-kopf' },
+        el('h2', { klasse: 'karte-titel', text: 'Warum hier kein Preis steht' })),
+      el('div', { klasse: 'karte-leib stapel' },
+        el('div', { klasse: 'kasten rot' },
+          el('p', { klasse: 'kasten-titel', text: 'Geschätzt wird nicht' }),
+          el('p', { klasse: 'kasten-text',
+            text: 'Eine geschätzte Menge sieht im Angebot genauso aus wie eine gemessene. Draufzahlen tust du erst auf der Baustelle. Deshalb bekommt sie keinen Preis und wandert als Punkt ins Anschreiben. Das gilt auch für einen Erfahrungswert aus dem Betrieb, auch wenn er eine Zahl trägt.' })),
+        offen.map(m => el('div', { klasse: 'feld' },
+          el('label', { klasse: 'feld-label', for: 'm-' + a.id + '-' + m.name },
+            postenName(m) + (m.menge !== null ? ', bisher nur ein Erfahrungswert' : ', Menge fehlt')),
+          el('input', { id: 'm-' + a.id + '-' + m.name, type: 'text',
+            value: m.menge !== null ? zahl(m.menge) : '',
+            placeholder: 'Menge eintragen, sobald sie gemessen oder gezählt ist' }),
+          el('p', { klasse: 'beleg', text: m.herkunft }))))) : null,
+    el('div', {}, el('button', { klasse: 'knopf k-rand',
+      onclick: () => { zustand.schritt = 'angebot'; zeichne(); } }, 'Weiter zum Angebot')));
+}
+
+function schrittAngebot(a) {
+  const posten = bepreisbar(a);
+  const offen = offenePosten(a);
+  const summe = netto(a);
+  return el('div', { klasse: 'gitter g-haupt' },
+    el('section', { klasse: 'karte' },
+      el('div', { klasse: 'karte-kopf' },
+        el('h2', { klasse: 'karte-titel', text: posten.length ? 'Angebotsentwurf' : 'Kein Angebot, sondern ein Terminvorschlag' }),
+        el('span', { klasse: 'pille ' + (posten.length ? 'p-gold' : 'p-rot'),
+          text: posten.length ? 'Entwurf, noch nicht raus' : 'nichts belegt' })),
+      posten.length
+        ? el('div', { klasse: 'tabelle-rahmen' },
+            el('table', { klasse: 'positionen', 'aria-label': 'Positionen des Angebotsentwurfs' },
+              el('thead', {}, el('tr', {},
+                ['Position', 'Menge', 'Einzelpreis', 'Summe'].map(t => el('th', { scope: 'col', text: t })))),
+              el('tbody', {},
+                posten.map(m => el('tr', {},
+                  el('td', {}, el('strong', { text: m.name }),
+                    m.zusatz ? el('span', { klasse: 'liste-sub', text: m.zusatz }) : null,
+                    el('span', { klasse: 'liste-sub', text: m.güte + ', ' + m.herkunft })),
+                  el('td', { klasse: 'zahl', text: zahl(m.menge) }),
+                  el('td', { klasse: 'zahl', text: eur(preisVon(m.name)) }),
+                  el('td', { klasse: 'zahl', text: eur(m.menge * preisVon(m.name)) }))),
+                offen.map(m => el('tr', {},
+                  el('td', {}, el('strong', { text: m.name }),
+                    m.zusatz ? el('span', { klasse: 'liste-sub', text: m.zusatz }) : null,
+                    el('span', { klasse: 'liste-sub', 'data-grund': 'ja', text: offenGrund(m) })),
+                  m.menge !== null
+                    ? el('td', { klasse: 'zahl offen-zelle',
+                        text: zahl(m.menge) + (offenGrund(m) === ABGESCHALTET ? '' : ' geschätzt') })
+                    : el('td', { klasse: 'zahl offen-zelle', text: 'offen' }),
+                  /* Die Einzelpreis-Spalte fragte nur, OB ein Preis existiert.
+                     Bei einer abgeschalteten Position existiert er, gilt aber
+                     nicht, und daneben stand im selben Zeilentext „deshalb
+                     ohne Preis". Der Bildschirm widersprach sich damit in
+                     zwei nebeneinanderliegenden Zellen. Eine Zelle, die nur
+                     fragt OB ein Preis existiert, uebersieht den Fall, dass
+                     er existiert und nicht gilt. */
+                  el('td', { klasse: 'zahl',
+                    text: preisVon(m.name) !== undefined && posAktiv(m.name)
+                      ? eur(preisVon(m.name)) : 'offen' }),
+                  el('td', { klasse: 'zahl offen-zelle', text: 'offen' }))),
+                /* Der Zuschlag steht als eigene Zeile zwischen Positionen und
+                   Summe. Ohne die Zwischensumme darueber waere er nicht
+                   nachrechenbar, und ein Betrag, den der Kunde nicht
+                   nachrechnen kann, erzeugt genau den Anruf, den das Angebot
+                   sparen soll. */
+                zuschlagBetrag(a) ? [
+                  el('tr', {},
+                    el('td', { colspan: '3', text: 'Zwischensumme der Positionen' }),
+                    el('td', { klasse: 'zahl', text: eur(postenSumme(a)) })),
+                  el('tr', {},
+                    el('td', { colspan: '3' },
+                      el('strong', { text: ein().zuschlag.bez }),
+                      el('span', { klasse: 'liste-sub',
+                        text: ein().zuschlag.prozent + ' Prozent, im Betrieb hinterlegt' })),
+                    el('td', { klasse: 'zahl', text: eur(zuschlagBetrag(a)) }))
+                ] : null,
+                el('tr', { klasse: 'summe-zeile' },
+                  el('td', { colspan: '3', text: 'Summe netto, ohne die offenen Positionen' }),
+                  el('td', { klasse: 'zahl', text: eur(summe) })))))
+        : el('div', { klasse: 'karte-leib stapel' },
+            el('div', { klasse: 'kasten rot' },
+              el('p', { klasse: 'kasten-titel', text: 'Hier gibt es noch keinen Preis' }),
+              el('p', { klasse: 'kasten-text',
+                text: 'Zu dieser Anfrage ist keine einzige Menge belegt. Der Assistent baut daraus kein Angebot, sondern schlägt einen Termin vor Ort vor. Ein Preis auf Verdacht kostet dich entweder den Auftrag oder die Marge.' })),
+            el('p', { klasse: 'feld-label', text: 'Diese Positionen stünden im Angebot' }),
+            offen.map(m => el('p', { klasse: 'beleg' },
+              el('span', { klasse: 'pille p-rot', text: 'offen' }),
+              el('span', {}, el('strong', { text: m.name + (m.zusatz ? ', ' + m.zusatz : '') }),
+                el('span', { klasse: 'liste-sub', text: m.herkunft }))))),
+      posten.length && offen.length ? el('div', { klasse: 'karte-leib' },
+        el('div', { klasse: 'kasten rot' },
+          el('p', { klasse: 'kasten-titel', text: offen.length === 1 ? 'Eine Position ohne Preis' : offen.length + ' Positionen ohne Preis' }),
+          el('p', { klasse: 'kasten-text',
+            text: 'Sie stehen im Angebot, tragen aber keine Zahl. Der Kunde sieht damit, dass sie noch kommen, und du gibst keine Zusage, die du nicht halten kannst.' }))) : null),
+    el('div', { klasse: 'stapel' },
+      el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: 'Anschreiben an den Kunden' })),
+        el('div', { klasse: 'karte-leib stapel' },
+          el('div', { klasse: 'kasten ' + (anredeBelegt(a) ? 'gold' : 'rot') },
+            el('p', { klasse: 'kasten-titel', text: anredeBelegt(a) ? 'Anrede belegt' : 'Anrede unbekannt' }),
+            el('p', { klasse: 'kasten-text', text: anredeBelegt(a)
+              ? 'Der Assistent schreibt mit Anrede, weil sie in der Anfrage steht.'
+              : 'Der Assistent schreibt bewusst ohne Anrede. Geraten wird nie. Eine falsche Anrede kostet mehr als eine fehlende.' })),
+          el('div', { klasse: 'feld' },
+            el('label', { klasse: 'feld-label', for: 'anschreiben' }, 'Text, kannst du jederzeit ändern'),
+            el('textarea', { id: 'anschreiben', rows: '11' }, anschreiben(a))),
+          el('button', { klasse: 'knopf k-dunkel', onclick: () => { zustand.schritt = 'freigabe'; zeichne(); } },
+            'Weiter zur Freigabe')))));
+}
+
+function anredeBelegt(a) {
+  const e = a.erkannt.find(x => x.feld === 'Anrede');
+  return !!(e && e.wert && e.güte === 'sicher');
+}
+
+/* Hier wird bewusst NICHT kleingeschrieben. Ein `toLowerCase()` ueber
+   deutschen Text erwischt die Substantive und macht aus „Wärmepumpe"
+   ein „wärmepumpe". Die Saetze sind deshalb so gebaut, dass jede
+   eingesetzte Angabe in ihrer Originalschreibweise stehen bleiben
+   kann. */
+/* Traegt ein Glied selbst schon ein „und", wird mit „sowie" verbunden.
+   Sonst entsteht „Altbad ausbauen und entsorgen und Monteurstunde",
+   und der Leser weiss nicht mehr, wo die eine Position aufhoert. */
+function aufzaehlung(teile) {
+  if (teile.length === 0) return '';
+  if (teile.length === 1) return teile[0];
+  const bindewort = teile.some(t => / und /.test(t)) ? ' sowie ' : ' und ';
+  return teile.slice(0, -1).join(', ') + bindewort + teile[teile.length - 1];
+}
+
+/* Im Anschreiben steht der volle Positionsname mit seinem Zusatz.
+   „Monteurstunde" allein sagt dem Kunden nicht, wofuer. */
+const postenName = m => m.name + (m.zusatz ? ', ' + m.zusatz : '');
+
+/* Kleine Zahlen werden im Fliesstext ausgeschrieben. „2 Angaben" liest
+   sich wie ein Formular, „zwei Angaben" wie ein Mensch. */
+const ZAHLWORT = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs',
+                  'sieben', 'acht', 'neun'];
+const wortzahl = n => (n < ZAHLWORT.length ? ZAHLWORT[n] : String(n));
+
+/* Die Anrede ist eine LUECKE FUER DEN BETRIEB, keine Frage an den Kunden.
+   „Uns fehlt noch Ihre Anrede" ist genau der Satz, den niemand schreibt.
+   Intern bleibt die Luecke sichtbar, im Anschreiben taucht sie nie auf. */
+const kundenfragen = a => luecken(a).map(x => x.feld).filter(f => f !== 'Anrede');
+
+function anschreiben(a) {
+  const e = a.erkannt.find(x => x.feld === 'Anrede');
+  /* Grussformel und Schlussformel kommen aus dem Anlern-Bildschirm. Die
+     Anrede dahinter wird weiterhin nie geraten, sie haengt allein daran,
+     ob sie in der Anfrage steht. */
+  const anrede = ein().brief.gruss;
+  const gruss = anredeBelegt(a) ? anrede + ', ' + e.wert + ',' : anrede + ',';
+  const schluss = '\n\n' + ein().brief.schluss + '\n' + CHEF.name + '\n' + g().betrieb;
+  const fehlend = kundenfragen(a);
+  const nachfrage = fehlend.length
+    ? '\n\nDamit wir das verbindlich machen können, ' +
+      (fehlend.length === 1
+        ? 'fehlt uns noch eine Angabe, '
+        : 'fehlen uns noch ' + wortzahl(fehlend.length) + ' Angaben, ') +
+      aufzaehlung(fehlend) + '.'
+    : '';
+  const arbeit = wertVon(a, 'Arbeit');
+  const anlass = arbeit === 'offen' ? 'Ihre Nachricht' : 'Ihre Anfrage, ' + arbeit;
+  const offen = offenePosten(a);
+  const posten = bepreisbar(a);
+
+  /* Fall 1, es ist keine einzige Menge belegt. Dann gibt es keinen Preis,
+     sondern einen Termin. */
+  if (!posten.length) {
+    return gruss + '\n\nvielen Dank für ' + anlass + '.' +
+      '\n\nEinen Preis können wir Ihnen dazu erst nach einem Termin bei Ihnen nennen. ' +
+      'Alles andere wäre geraten, und davon hätten weder Sie noch wir etwas. ' +
+      'Der Termin dauert etwa eine Stunde und kostet Sie nichts.' + nachfrage +
+      '\n\nWann würde es Ihnen in der nächsten Woche passen?' +
+      schluss;
+  }
+
+  /* Fall 2, ein Teil ist belegt und ein Teil fehlt. Die Summe ist dann eine
+     Zwischensumme und wird auch so genannt. Sie als „unser Angebot" zu
+     verkaufen, waere die teuerste Zeile im ganzen Anschreiben. */
+  if (offen.length) {
+    return gruss + '\n\nvielen Dank für ' + anlass + '. Das Angebot liegt bei.' +
+      '\n\nBepreist sind darin bisher ' + eur(netto(a)) + ' netto. ' +
+      'Das ist noch keine Endsumme. ' +
+      (offen.length === 1
+        ? 'Bei einer Position steht noch kein Preis, nämlich '
+        : 'Bei ' + wortzahl(offen.length) + ' Positionen steht noch kein Preis, nämlich ') +
+      aufzaehlung(offen.map(postenName)) +
+      '. Solange die Menge nicht gemessen, gezählt oder von Ihnen genannt ist, setzen wir dafür keine Zahl an.' + nachfrage +
+      '\n\nSagen Sie einfach kurz Bescheid, dann klären wir den Rest und machen einen Termin aus.' +
+      schluss;
+  }
+
+  /* Fall 3, alles belegt. Nur hier steht eine Endsumme. */
+  return gruss + '\n\nvielen Dank für ' + anlass + '. Das Angebot liegt bei, ' +
+    'es kommt auf ' + eur(netto(a)) + ' netto.' + nachfrage +
+    '\n\nWenn Sie einverstanden sind, melden Sie sich einfach kurz, dann machen wir einen Termin aus.' +
+    schluss;
+}
+
+function schrittFreigabe(a) {
+  const frei = istFreigegeben(a);
+  const schluessel = zustand.gewerk + a.id;
+  const posten = bepreisbar(a);
+  const offen = offenePosten(a);
+  const befunde = regelBefunde(a);
+  const moeglich = freigabeMoeglich(a);
+  return el('div', { klasse: 'gitter g-haupt' },
+    el('section', { klasse: 'karte' },
+      el('div', { klasse: 'karte-kopf' },
+        el('h2', { klasse: 'karte-titel', text: 'Freigabe' }),
+        el('span', { klasse: 'pille ' + (frei ? 'p-gruen' : 'p-rot'),
+          text: frei ? 'freigegeben' : 'noch nicht freigegeben' })),
+      el('div', { klasse: 'karte-leib stapel' },
+        el('div', { klasse: 'kasten ' + (frei ? 'gruen' : 'grau') },
+          el('p', { klasse: 'kasten-titel', text: 'Der letzte Klick gehört dir' }),
+          el('p', { klasse: 'kasten-text', text: frei
+            ? 'Du hast das freigegeben. Es ist zum Versand vorgemerkt.'
+            : 'Der Assistent hat alles fertig gemacht. Ohne deinen Klick geht nichts raus. Automatisch versendet wird bewusst nichts.' })),
+        el('dl', { klasse: 'stapel', style: 'gap:9px' },
+          [['Kunde', a.kunde + ', ' + a.auftraggeber],
+           ['Arbeit', wertVon(a, 'Arbeit')],
+           ['Summe netto', posten.length ? eur(netto(a)) : 'noch kein Preis, Termin vor Ort vorgeschlagen'],
+           ['Positionen ohne Preis', String(offen.length)],
+           ['Fragen an den Kunden', String(kundenfragen(a).length)],
+           ['Nur intern offen', luecken(a).length - kundenfragen(a).length === 1
+             ? 'die Anrede, sie wird nie erfragt und nie geraten' : 'nichts']
+          ].map(([k, v]) => el('div', { klasse: 'beleg' },
+            el('dt', { klasse: 'feld-label', style: 'min-width:150px', text: k }),
+            el('dd', { text: v })))),
+        /* Was die angelernten Regeln an dieser Anfrage bewirken. Der Kasten
+           steht VOR dem Knopf, sonst sucht der Nutzer den Grund erst,
+           nachdem der Knopf nicht ging. */
+        befunde.length ? el('div', { klasse: 'stapel' },
+          befunde.map(b => el('div', { klasse: 'kasten ' + (b.art === 'sperre' ? 'rot' : 'gold') },
+            el('p', { klasse: 'kasten-titel',
+              text: b.art === 'sperre' ? 'Angehalten durch deine Regel' : 'Aus deiner Einstellung' }),
+            el('p', { klasse: 'kasten-text', text: b.text })))) : null,
+        /* Der Ausweg aus der Schwellenregel. Ohne ihn waere ein grosses
+           Angebot dauerhaft gesperrt, und eine Sperre ohne Ausweg ist ein
+           Fehler, keine Regel. */
+        befunde.some(b => b.schluessel === 'termin')
+          ? el('button', { klasse: 'knopf k-rand',
+              onclick: () => { zustand.terminWar[schluessel] = true; zeichne(); } },
+              'Ich war vor Ort und habe gemessen')
+          : null,
+        zustand.terminWar[schluessel] && !frei
+          ? el('p', { klasse: 'beleg' },
+              el('span', { klasse: 'pille p-gruen', text: '✓' }),
+              el('span', { text: 'Der Termin vor Ort ist vermerkt, die Schwellenregel ist damit erfüllt.' }))
+          : null,
+        el('div', { klasse: 'feld' },
+          el('label', { klasse: 'feld-label', for: 'notiz' }, 'Notiz für dich oder die Kollegen'),
+          el('textarea', { id: 'notiz', rows: '3', placeholder: 'Optional',
+            oninput: ev => { zustand.notizen[schluessel] = ev.target.value; } },
+            zustand.notizen[schluessel] || '')),
+        frei
+          ? el('button', { klasse: 'knopf k-rand',
+              onclick: () => { delete zustand.freigegeben[schluessel]; zeichne(); } },
+              'Freigabe zurücknehmen')
+          : el('button', { klasse: 'knopf k-gold', disabled: !moeglich,
+              onclick: () => { if (moeglich) { zustand.freigegeben[schluessel] = true; zeichne(); } } },
+              moeglich
+                ? (posten.length ? 'Angebot freigeben und rausschicken' : 'Terminvorschlag freigeben und rausschicken')
+                : 'Freigabe durch deine Regel angehalten'))),
+    el('section', { klasse: 'karte' },
+      el('div', { klasse: 'karte-kopf' },
+        el('h2', { klasse: 'karte-titel', text: 'Was mitgeht' })),
+      el('div', { klasse: 'karte-leib stapel' },
+        (posten.length
+          ? ['Angebot als PDF mit deinem Briefkopf', 'Anschreiben als Nachricht auf dem Kanal, über den die Anfrage kam',
+             'Hinweis auf die Positionen, die noch keine Menge oder noch keinen Preis haben']
+          : ['Terminvorschlag als Nachricht auf dem Kanal, über den die Anfrage kam',
+             'Kurzer Hinweis, was beim Termin angesehen wird',
+             'Kein Preis, weil noch keiner belegt ist']
+        ).map(t => el('p', { klasse: 'beleg' },
+          el('span', { klasse: 'pille p-gruen', text: '✓' }), el('span', { text: t }))),
+        el('div', { klasse: 'kasten grau' },
+          el('p', { klasse: 'kasten-titel', text: 'Prototyp' }),
+          el('p', { klasse: 'kasten-text',
+            text: 'Hier passiert nichts Echtes. Es geht keine Nachricht raus und es wird nichts gespeichert.' })))));
+}
+
+/* ------------------------------------------------------- Angebote */
+function seiteAngebote() {
+  return [
+    kopf('Alle vorbereiteten und freigegebenen Angebote', 'Angebote'),
+    el('div', { klasse: 'bahn' },
+      el('section', { klasse: 'karte' },
+        el('div', { klasse: 'karte-kopf' },
+          el('h2', { klasse: 'karte-titel', text: 'Angebote' })),
+        el('div', { klasse: 'tabelle-rahmen' },
+          el('table', { 'aria-label': 'Angebote mit Kunde, Positionen, Summe und Freigabestand' },
+            el('thead', {}, el('tr', {},
+              ['Nummer', 'Kunde', 'Positionen', 'Summe netto', 'Freigabe'].map(t =>
+                el('th', { scope: 'col', text: t })))),
+            el('tbody', {}, anfragen().map(a => el('tr', {
+              klasse: 'klickbar',
+              onclick: () => { zustand.offen = a.id; zustand.seite = 'anfrage';
+                               zustand.schritt = 'freigabe'; zeichne(); } },
+              el('td', { klasse: 'zahl', text: a.id }),
+              el('td', {}, el('strong', { text: a.kunde }), el('br'),
+                el('span', { klasse: 'liste-sub', text: a.auftraggeber })),
+              el('td', { text: bepreisbar(a).length + ' gerechnet, ' + offenePosten(a).length + ' offen' }),
+              bepreisbar(a).length
+                ? el('td', { klasse: 'zahl', text: eur(netto(a)) })
+                : el('td', { klasse: 'zahl offen-zelle', text: 'noch kein Preis' }),
+              el('td', {}, el('span', {
+                klasse: 'pille ' + (istFreigegeben(a) ? 'p-gruen' : 'p-gold'),
+                text: istFreigegeben(a) ? 'freigegeben' : 'wartet auf dich' })))))))))
+  ];
+}
+
+/* ------------------------------------------------------- Anlernen */
+/* Dieser Bildschirm darf nie reine Anzeige sein. Wer dort einen Preis
+   geaendert haette, haette danach geglaubt, der Assistent rechne damit.
+   Das ist keine fehlende Funktion, sondern eine falsche Zusage. Jede
+   Steuerung hier wirkt jetzt sofort bis ins Angebot, in die Summe, ins
+   Anschreiben und in die Freigabe. */
+
+/* Wie oft eine Position im Bestand ueberhaupt vorkommt. Der Beleg neben
+   jedem Preis beantwortet die Frage „was passiert, wenn ich das hier
+   anfasse", BEVOR jemand es anfasst. */
+const posInAnfragen = name => anfragen().filter(a =>
+  a.mengen.some(m => m.name === name)).length;
+
+const trichter = () => offeneAnfragen().reduce((s, a) => s + netto(a), 0);
+
+/* Reihenfolge der Angaben: Zustand, Titel, Erklaerung, Beleg, Klick. Der
+   Beleg steht VOR dem Klick, weil jeder Aufruf ihn neu setzt. */
+function kippZeile(an, titel, text, belegText, beim) {
+  return el('div', { klasse: 'kippe-zeile' },
+    el('button', { klasse: 'kippe', role: 'switch', 'aria-checked': String(!!an),
+      'aria-label': titel, onclick: beim }, el('span', { klasse: 'kippe-knopf' })),
+    el('div', { klasse: 'kippe-text' },
+      el('b', { text: titel }),
+      el('span', { text: text }),
+      belegText ? el('span', { klasse: 'beleg', text: belegText }) : null));
+}
+
+function seiteAnlernen() {
+  const e = ein();
+  const jetzt = trichter();
+  const standardWert = mitStandard(trichter);
+  const differenz = runde(jetzt - standardWert);
+  const posAn = g().preisliste.filter(p => posAktiv(p.name)).length;
+  const regelnAn = [e.terminRegel.an, e.fragenRegel.an, e.zuschlag.an].filter(Boolean).length;
+  const angehalten = offeneAnfragen().filter(a => gesperrt(a)).length;
+  /* Eine Regel, die ich heute einschalte, betrifft auch das, was gestern
+     rausging. Das wird getrennt gezaehlt und ausgewiesen, sonst meldet der
+     Kasten „nichts angehalten", waehrend auf einem freigegebenen Angebot
+     eine greifende Regel steht. */
+  const nachtraeglich = anfragen().filter(a => istFreigegeben(a) && gesperrt(a)).length;
+
+  return [
+    kopf('Preise, Positionen, Regeln und Anschreiben, alles wirkt sofort', 'Assistent anlernen',
+      el('span', { id: 'stand-pille', klasse: 'pille ' + (geaendert() ? 'p-gold' : 'p-grau'),
+        text: geaendert() ? 'geändert' : 'Standard' })),
+    el('div', { klasse: 'bahn' },
+      el('div', { klasse: 'stapel' },
+
+        /* ------------------------------------------------ Wirkung oben */
+        el('section', { klasse: 'karte' },
+          el('div', { klasse: 'karte-kopf' },
+            el('h2', { klasse: 'karte-titel', text: 'Was deine Einstellungen bewirken' }),
+            el('button', { id: 'knopf-zuruecksetzen', klasse: 'knopf k-rand',
+              disabled: geaendert() ? null : true,
+              onclick: () => {
+                zustand.ein[zustand.gewerk] = werkseinstellung(zustand.gewerk);
+                zustand.entwurfRegel[zustand.gewerk] = '';
+                zeichne();
+              } }, 'Auf Standard zurücksetzen')),
+          el('div', { klasse: 'karte-leib' },
+            el('div', { klasse: 'gitter g4' },
+              el('div', { klasse: 'kennzahl' },
+                el('div', { klasse: 'kennzahl-label', text: 'Wert im Trichter' }),
+                el('div', { klasse: 'kennzahl-wert zahl', text: eur(jetzt) }),
+                el('div', { klasse: 'kennzahl-note ' + (differenz === 0 ? '' : differenz > 0 ? 'gut' : 'warn'),
+                  text: differenz === 0 ? 'wie im Standard'
+                    : (differenz > 0 ? 'plus ' : 'minus ') + eur(Math.abs(differenz)) + ' gegenüber dem Standard' })),
+              el('div', { klasse: 'kennzahl' },
+                el('div', { klasse: 'kennzahl-label', text: 'Positionen im Einsatz' }),
+                el('div', { klasse: 'kennzahl-wert zahl', text: posAn + ' von ' + g().preisliste.length }),
+                el('div', { klasse: 'kennzahl-note ' + (posAn === 0 ? 'warn' : ''),
+                  text: posAn === 0 ? 'Ohne Position entsteht kein Angebot' : 'darf der Assistent rechnen' })),
+              el('div', { klasse: 'kennzahl' },
+                el('div', { klasse: 'kennzahl-label', text: 'Regeln aktiv' }),
+                el('div', { klasse: 'kennzahl-wert zahl', text: regelnAn + ' von 3' }),
+                el('div', { klasse: 'kennzahl-note', text: 'dazu ' + GEMEINSAME_REGELN.length + ' feste, die bleiben' })),
+              el('div', { klasse: 'kennzahl' },
+                el('div', { klasse: 'kennzahl-label', text: 'Angehaltene Angebote' }),
+                el('div', { klasse: 'kennzahl-wert zahl', text: String(angehalten) }),
+                el('div', { klasse: 'kennzahl-note ' + (angehalten || nachtraeglich ? 'warn' : ''),
+                  text: nachtraeglich
+                    ? (angehalten ? angehalten + ' offen, ' : '') + nachtraeglich + ' schon freigegeben und nachträglich betroffen'
+                    : angehalten ? 'warten auf dich' : 'nichts wird angehalten' })))),
+          el('div', { klasse: 'karte-leib' },
+            el('div', { klasse: 'kasten grau' },
+              el('p', { klasse: 'kasten-titel', text: 'Das hier ist keine Anzeige' }),
+              el('p', { klasse: 'kasten-text',
+                text: 'Jede Zahl und jeder Schalter auf dieser Seite wirkt sofort. Änderst du einen Preis, steht er im nächsten Angebot und in der Summe. Schaltest du eine Position ab, rechnet der Assistent sie nicht mehr, sondern legt sie offen hin.' })))),
+
+        /* --------------------------------------------------- Preisliste */
+        el('section', { klasse: 'karte' },
+          el('div', { klasse: 'karte-kopf' },
+            el('h2', { klasse: 'karte-titel', text: 'Deine Preisliste' }),
+            el('span', { klasse: 'pille p-gold', text: g().preisliste.length + ' Positionen' })),
+          el('div', { klasse: 'tabelle-rahmen' },
+            el('table', { 'aria-label': 'Preisliste des Betriebs mit Preis, Einheit und Schalter' },
+              el('thead', {}, el('tr', {},
+                ['Position', 'Preis', 'Einheit', 'Im Einsatz'].map(t => el('th', { scope: 'col', text: t })))),
+              el('tbody', {}, g().preisliste.map((p, i) => {
+                const feldId = 'preis-' + i;
+                const anzahl = posInAnfragen(p.name);
+                return el('tr', {},
+                  el('td', {}, el('strong', { text: p.name }),
+                    el('span', { klasse: 'liste-sub',
+                      text: anzahl === 0 ? 'kommt im Bestand nicht vor'
+                        : anzahl === 1 ? 'steht in einer Anfrage'
+                        : 'steht in ' + anzahl + ' Anfragen' })),
+                  el('td', {},
+                    el('input', { id: feldId, klasse: 'zahl-feld', type: 'number',
+                      min: '0', step: '0.1', value: String(preisVon(p.name)),
+                      'aria-label': 'Preis für ' + p.name,
+                      /* `change` statt `input`, sonst waere der Schreibfokus
+                         schon nach der ersten Ziffer weg. */
+                      onchange: ev => {
+                        const w = preisOderNull(ev.target.value);
+                        /* Ein geleertes oder unlesbares Feld setzt KEINEN
+                           Preis auf null. Es faellt auf den alten Wert
+                           zurueck, sichtbar, damit niemand glaubt, die
+                           Eingabe sei angekommen. */
+                        if (w === null) { ev.target.value = String(preisVon(p.name)); return; }
+                        ein().preise[p.name] = w;
+                        zeichneMitFokus(feldId);
+                      } })),
+                  el('td', { text: p.einheit }),
+                  el('td', {},
+                    el('button', { klasse: 'kippe', role: 'switch',
+                      'aria-checked': String(posAktiv(p.name)),
+                      'aria-label': p.name + ' im Einsatz',
+                      onclick: () => { ein().aktiv[p.name] = !posAktiv(p.name); zeichne(); } },
+                      el('span', { klasse: 'kippe-knopf' }))));
+              }))))),
+
+        /* ------------------------------------------------------- Regeln */
+        el('section', { klasse: 'karte' },
+          el('div', { klasse: 'karte-kopf' },
+            el('h2', { klasse: 'karte-titel', text: 'Regeln, an die er sich hält' }),
+            el('span', { klasse: 'pille p-grau', text: regelnAn + ' von 3 eingeschaltet' })),
+          el('div', { klasse: 'karte-leib' },
+            kippZeile(e.terminRegel.an, 'Große Angebote erst nach dem Termin vor Ort',
+              'Ab der Summe unten geht kein Angebot raus, bevor du selbst da warst und gemessen hast.',
+              'trifft gerade ' + anfragen().filter(a => bepreisbar(a).length && netto(a) >= e.terminRegel.ab).length + ' von ' + anfragen().length + ' Anfragen',
+              () => { e.terminRegel.an = !e.terminRegel.an; zeichne(); }),
+            el('div', { klasse: 'feld', style: 'margin:10px 0 4px' },
+              el('label', { klasse: 'feld-label', for: 'termin-ab' }, 'Ab welcher Summe, netto'),
+              el('input', { id: 'termin-ab', klasse: 'zahl-feld', type: 'number',
+                min: '0', step: '250', value: String(e.terminRegel.ab),
+                onchange: ev => {
+                  const w = preisOderNull(ev.target.value);
+                  if (w === null) { ev.target.value = String(e.terminRegel.ab); return; }
+                  e.terminRegel.ab = w;
+                  zeichneMitFokus('termin-ab');
+                } })),
+            kippZeile(e.fragenRegel.an, 'Kein Angebot raus, solange eine Frage offen ist',
+              'Fehlt dem Assistenten noch eine Angabe, die er beim Kunden erfragen muss, hält er das Angebot an.',
+              'trifft gerade ' + anfragen().filter(a => kundenfragen(a).length).length + ' von ' + anfragen().length + ' Anfragen',
+              () => { e.fragenRegel.an = !e.fragenRegel.an; zeichne(); }),
+            kippZeile(e.zuschlag.an, 'Zuschlag auf jede Position',
+              'Wird als eigene Zeile im Angebot ausgewiesen, nie still eingerechnet.',
+              e.zuschlag.an ? 'steht als Zeile in jedem Angebot mit Preis' : 'aus, es wird nichts aufgeschlagen',
+              () => { e.zuschlag.an = !e.zuschlag.an; zeichne(); }),
+            el('div', { klasse: 'gitter g2', style: 'margin-top:10px' },
+              el('div', { klasse: 'feld' },
+                el('label', { klasse: 'feld-label', for: 'zuschlag-bez' }, 'Wie er im Angebot heißt'),
+                wertFeld({ id: 'zuschlag-bez', maxlength: '40',
+                  onchange: ev => {
+                    const w = einzeilig(ev.target.value).trim();
+                    if (!w) { ev.target.value = e.zuschlag.bez; return; }
+                    e.zuschlag.bez = w;
+                    zeichneMitFokus('zuschlag-bez');
+                  } }, e.zuschlag.bez)),
+              el('div', { klasse: 'feld' },
+                el('label', { klasse: 'feld-label', for: 'zuschlag-proz' }, 'Prozent'),
+                el('input', { id: 'zuschlag-proz', klasse: 'zahl-feld', type: 'number',
+                  min: '0', max: '30', step: '1', value: String(e.zuschlag.prozent),
+                  onchange: ev => {
+                    const w = preisOderNull(ev.target.value);
+                    if (w === null || w > 30) { ev.target.value = String(e.zuschlag.prozent); return; }
+                    e.zuschlag.prozent = w;
+                    zeichneMitFokus('zuschlag-proz');
+                  } })))),
+          el('div', { klasse: 'karte-leib stapel' },
+            el('p', { klasse: 'feld-label', text: 'Fest eingebaut, die kannst du nicht abschalten' }),
+            GEMEINSAME_REGELN.map(r => el('p', { klasse: 'beleg' },
+              el('span', { klasse: 'pille p-grau', text: '§' }), el('span', { text: r }))),
+            el('p', { klasse: 'feld-label', text: 'Deine eigenen Regeln' }),
+            e.eigeneRegeln.length
+              ? e.eigeneRegeln.map((r, i) => el('div', { klasse: 'beleg' },
+                  el('span', { klasse: 'pille p-gold', text: '§' }),
+                  el('span', { text: r }),
+                  el('button', { klasse: 'knopf k-still', style: 'min-height:0;padding:2px 8px',
+                    'aria-label': 'Regel entfernen',
+                    onclick: () => { e.eigeneRegeln.splice(i, 1); zeichne(); } }, '✕')))
+              : el('p', { klasse: 'beleg' },
+                  el('span', { klasse: 'pille p-grau', text: '0' }),
+                  el('span', { text: 'Keine eigene Regel. Es gelten nur die festen darüber.' })),
+            el('div', { klasse: 'feld' },
+              el('label', { klasse: 'feld-label', for: 'regel-neu' }, 'Eigene Regel dazuschreiben'),
+              el('input', { id: 'regel-neu', type: 'text', maxlength: '160',
+                value: zustand.entwurfRegel[zustand.gewerk],
+                placeholder: 'In deinen Worten, ganze Sätze wirken besser als Stichworte',
+                /* Der Entwurf wandert bei jedem Tastendruck in den Zustand
+                   DIESES Gewerks, damit er beim Umschalten nicht im fremden
+                   Betrieb landet. Neu gezeichnet wird dabei nicht, nur die
+                   Marke oben wird nachgezogen. */
+                oninput: ev => {
+                  zustand.entwurfRegel[zustand.gewerk] = ev.target.value;
+                  standAktualisieren();
+                },
+                onkeydown: ev => { if (ev.key === 'Enter') regelUebernehmen(); } }),
+              el('button', { klasse: 'knopf k-gold', style: 'margin-top:8px; align-self:flex-start',
+                onclick: () => regelUebernehmen() }, 'Regel übernehmen')))),
+
+        /* --------------------------------------------------- Anschreiben */
+        el('section', { klasse: 'karte' },
+          el('div', { klasse: 'karte-kopf' },
+            el('h2', { klasse: 'karte-titel', text: 'Wie er den Kunden anschreibt' })),
+          el('div', { klasse: 'karte-leib' },
+            el('div', { klasse: 'gitter g2' },
+              el('div', { klasse: 'feld' },
+                el('label', { klasse: 'feld-label', for: 'brief-gruss' }, 'Grußformel oben'),
+                wertFeld({ id: 'brief-gruss', maxlength: '40',
+                  onchange: ev => {
+                    const w = einzeilig(ev.target.value).trim();
+                    if (!w) { ev.target.value = e.brief.gruss; return; }
+                    e.brief.gruss = w;
+                    zeichneMitFokus('brief-gruss');
+                  } }, e.brief.gruss)),
+              el('div', { klasse: 'feld' },
+                el('label', { klasse: 'feld-label', for: 'brief-schluss' }, 'Grußformel unten'),
+                wertFeld({ id: 'brief-schluss', maxlength: '40',
+                  onchange: ev => {
+                    const w = einzeilig(ev.target.value).trim();
+                    if (!w) { ev.target.value = e.brief.schluss; return; }
+                    e.brief.schluss = w;
+                    zeichneMitFokus('brief-schluss');
+                  } }, e.brief.schluss))),
+            el('p', { klasse: 'beleg', style: 'margin-top:10px' },
+              el('span', { klasse: 'pille p-grau', text: '✎' }),
+              el('span', { text: 'Die Anrede dahinter wird weiterhin nie geraten. Steht der Name nicht in der Anfrage, schreibt er ohne.' })))),
+
+        /* -------------------------------------------------------- Grenzen */
+        el('section', { klasse: 'karte' },
+          el('div', { klasse: 'karte-kopf' },
+            el('h2', { klasse: 'karte-titel', text: 'Was der Assistent bewusst nicht kann' })),
+          el('div', { klasse: 'karte-leib stapel' },
+            el('div', { klasse: 'kasten grau' },
+              el('p', { klasse: 'kasten-titel', text: 'Damit klar ist, wo die Grenze liegt' }),
+              el('p', { klasse: 'kasten-text',
+                text: 'Ein Werkzeug, das seine Grenze nicht nennt, verspricht still etwas, das niemand zugesagt hat.' })),
+            ['Er misst nicht selbst. Die Mengen kommen aus dem Aufmaß, aus dem Plan oder vom Kunden.',
+             'Er entscheidet nicht über Nachlässe. Rabatte trägst du selbst ein.',
+             'Er verschickt nichts von allein, auch nicht die Erinnerung an ein offenes Angebot.',
+             'Er beurteilt keine Bausubstanz. Was nur vor Ort zu sehen ist, bleibt ein Termin.'
+            ].map(t => el('p', { klasse: 'beleg' },
+              el('span', { klasse: 'pille p-rot', text: '✗' }), el('span', { text: t })))))))
+  ];
+}
+
+/* Den Entwurf zur Regel machen. Steht in einer eigenen Funktion, weil ihn
+   zwei Wege ausloesen, der Knopf und die Eingabetaste. Waere er nur am
+   Knopf, ginge der getippte Satz bei jedem Enter still verloren. */
+function regelUebernehmen() {
+  const roh = einzeilig(zustand.entwurfRegel[zustand.gewerk]).trim();
+  if (!roh) return;
+  ein().eigeneRegeln.push(roh);
+  zustand.entwurfRegel[zustand.gewerk] = '';
+  zeichne();
+}
+
+/* ------------------------------------------------------------ Zeichnen */
+function zeichne() {
+  const seiten = {
+    uebersicht: seiteUebersicht, anfragen: seiteAnfragen,
+    anfrage: seiteAnfrage, angebote: seiteAngebote, anlernen: seiteAnlernen
+  };
+  const inhalt = el('div', { klasse: 'inhalt' },
+    (seiten[zustand.seite] || seiteUebersicht)(),
+    el('footer', { klasse: 'fuss' },
+      g().betrieb + ' · ' + g().zusatz + ' · Angebots-Assistent aus dem KI-Büro für Handwerksbetriebe. ' +
+      'Prototyp mit Beispieldaten, Betriebe und Kunden sind erfunden, es wird nichts gespeichert und nichts versendet.'));
+  const wurzel = document.getElementById('wurzel');
+  wurzel.replaceChildren(el('div', { klasse: 'app' }, navigation(), inhalt));
+  hashSchreiben();
+}
+
+window.addEventListener('hashchange', () => { hashLesen(); zeichne(); });
+hashLesen();
+zeichne();
+</script>
+</body>
+</html>
